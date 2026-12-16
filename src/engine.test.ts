@@ -67,7 +67,7 @@ describe("spatial reasoning generator", () => {
     expect([90, 180, 270]).toContain(first.rotation);
     expect(first.choices).toHaveLength(4);
     expect(new Set(first.choices).size).toBe(4);
-    expect(first.choices).toContain(first.target);
-    expect(first.optionRotations[first.target]).toBe(first.rotation);
+    expect(first.choices).toContain(first.rotation);
+    expect(first.answer).toBe(first.rotation);
   });
 });
