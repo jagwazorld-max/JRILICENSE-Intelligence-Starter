@@ -9,6 +9,7 @@ A responsive cognitive-reasoning assessment prototype for web, Android and iOS.
 - **Working memory:** briefly memorise a sequence of symbols, then identify its exact order from four choices.
 - **Numerical reasoning:** continue arithmetic and geometric sequences, then solve alternating-operation patterns with four numeric choices.
 - **Deductive reasoning:** evaluate syllogisms, conditional statements and necessary conclusions using only the supplied premises.
+- **Verbal intelligence:** practise vocabulary, antonyms, analogies, word relationships and evidence-based reading comprehension across five difficulty levels.
 - Five difficulty levels for sequence, matrix, numerical and deductive generators, with fixed and adaptive session modes. Numerical difficulty progresses from arithmetic to geometric and alternating-operation patterns. Spatial rotation currently uses a four-orientation item format. Working-memory sequence length grows from four to eight symbols across difficulty levels.
 - **Fixed progression** and **adaptive difficulty** assessment modes.
 - Ten-question sessions with response-time tracking, accuracy summary and per-question review.
@@ -32,13 +33,13 @@ npm run typecheck
 npm run build
 ```
 
-The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, and adaptive difficulty boundaries.
+The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, verbal item integrity and skill coverage, and adaptive difficulty boundaries.
 
 ## Important assessment note
 This is an educational/research prototype, not a clinically validated IQ test. Scores describe performance on these tasks only. Do not use them for diagnosis, hiring, school placement or claims about a person's innate intelligence. Credible IQ claims require independent psychometric validation and representative norming.
 
 ## Roadmap
-1. Expand spatial rotation and working-memory tasks into validated item banks; then expand numerical and deductive reasoning into larger item banks.
+1. Expand every reasoning family into larger, independently reviewed item banks and validate age, language and cultural fairness.
 2. Add a React Native mobile client using the same engine.
 3. Add secure server-side sessions, consent, persistence and age-aware safeguards.
 4. Pilot and psychometrically validate item banks before norm-referenced reporting.
