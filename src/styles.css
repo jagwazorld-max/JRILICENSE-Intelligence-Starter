@@ -117,3 +117,12 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 
 /* Working memory recall */
 .memory-sequence{min-height:116px;display:flex;align-items:center;justify-content:center;gap:10px;margin:26px auto 22px;flex-wrap:wrap}.memory-symbol{position:relative;width:72px;height:78px;display:grid;place-items:center;border:1px solid rgba(151,164,205,.18);border-radius:11px;background:rgba(30,40,66,.55)}.memory-symbol .shape-art{width:55px;height:55px}.memory-symbol span{position:absolute;bottom:4px;left:7px;font:9px "DM Mono",monospace;color:#7180a1}.memory-hidden{width:100%;min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#9eafff;border:1px dashed rgba(151,164,205,.3);border-radius:12px;background:rgba(112,130,230,.05);font-size:11px}.memory-choice-sequence{display:flex;justify-content:center;align-items:center;gap:1px;width:100%;min-height:55px}.memory-choice-sequence .shape-art{width:clamp(25px,6vw,42px);height:clamp(25px,6vw,42px)}.memory-choice{min-width:0}.choices-grid.memory-choices-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.memory-choice-sequence{flex-wrap:wrap}.memory-choice-sequence .shape-art{width:18px;height:18px}@media(max-width:650px){.memory-sequence{gap:6px}.memory-symbol{width:53px;height:64px}.memory-symbol .shape-art{width:44px;height:44px}.memory-choice-sequence .shape-art{width:16px;height:16px}}
+
+/* Numerical reasoning */
+.number-sequence{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;margin:30px auto 34px}
+.number-cell{position:relative;min-width:76px;height:88px;display:grid;place-items:center;border:1px solid rgba(151,164,205,.18);border-radius:12px;background:rgba(30,40,66,.58);color:#e7ebff;font-size:25px;font-weight:700;font-variant-numeric:tabular-nums}
+.number-cell small{position:absolute;left:8px;bottom:7px;font:9px "DM Mono",monospace;color:#7180a1}
+.number-missing{border:1px dashed #8797d3;background:rgba(112,130,230,.08);color:#aebaff;font-size:34px}
+.number-choice{min-height:83px;justify-content:center}
+.number-choice strong{font-size:24px;color:#dce3ff;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.number-sequence{gap:5px;margin:23px auto 26px}.number-cell{min-width:clamp(48px,14vw,65px);height:72px;font-size:19px}.number-cell small{font-size:8px;left:5px;bottom:5px}.number-choice strong{font-size:20px}}
