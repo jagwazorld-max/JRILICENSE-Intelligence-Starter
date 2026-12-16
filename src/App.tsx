@@ -311,6 +311,8 @@ export default function App() {
                 })
               ) : puzzle.family === "deductive" ? (
                 puzzle.choices.map((option, optionIndex) => <button key={option} className={`choice-button deduction-choice ${selected === option ? "selected" : ""}`} onClick={() => setSelected(option)} aria-pressed={selected === option}><span className="deduction-letter">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span>{selected === option && <Check className="choice-check" size={16} />}</button>)
+              ) : puzzle.family === "verbal" ? (
+                puzzle.choices.map((option, optionIndex) => <button key={option} className={`choice-button deduction-choice ${selected === option ? "selected" : ""}`} onClick={() => setSelected(option)} aria-pressed={selected === option}><span className="deduction-letter">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span>{selected === option && <Check className="choice-check" size={16} />}</button>)
               ) : puzzle.family === "numerical" ? (
                 puzzle.choices.map((number) => <button key={number} className={`choice-button number-choice ${selected === number ? "selected" : ""}`} onClick={() => setSelected(number)} aria-pressed={selected === number}><strong>{number}</strong>{selected === number && <Check className="choice-check" size={16} />}</button>)
               ) : puzzle.family === "spatial" ? (
