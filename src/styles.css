@@ -102,3 +102,12 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 @media(max-width:850px){.app-shell{padding:0 28px}.hero-layout{gap:25px}.hero-visual{transform:scale(.92)}h1{font-size:52px}}
 @media(max-width:650px){.app-shell{padding:0 19px}.topbar{height:70px}.topbar-right{font-size:8px}.version{display:none}.brand{font-size:10px;letter-spacing:1px}.hero-layout{display:flex;flex-direction:column;align-items:stretch;padding:45px 0 35px;gap:10px}.hero-copy{max-width:none}h1{font-size:46px;letter-spacing:-2px}.hero-description{font-size:13px}.feature-row{gap:12px}.feature-row div{font-size:10px}.hero-visual{min-height:330px;transform:none;margin-top:0}.visual-card{width:calc(100% - 20px);padding:17px}.tag-top{top:12px;right:-2px}.tag-bottom{bottom:47px;left:-2px}.visual-caption{bottom:0}.orbit-one{width:330px}.orbit-two{width:290px}.footer{font-size:8px}.test-layout,.results-layout{padding:38px 0}.test-header{align-items:start;flex-direction:column}.test-header h2{font-size:28px}.test-meta{width:100%;justify-content:space-between}.question-card{padding:17px 12px}.sequence-board{gap:6px}.sequence-cell{width:66px;height:80px}.sequence-cell .shape-art{width:54px;height:54px}.choices-grid{gap:7px}.choice-button{padding:10px 4px}.choice-button .shape-art{width:43px;height:43px}.choice-button span{font-size:9px}.results-card{align-items:flex-start;flex-direction:column}.result-stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.results-layout h2{font-size:34px}.result-actions{gap:12px;flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Matrix reasoning */
+.matrix-board{width:min(100%,390px);aspect-ratio:1;margin:25px auto 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:10px;border:1px solid rgba(151,164,205,.17);border-radius:15px;background:rgba(24,33,56,.55)}
+.matrix-cell{min-width:0;aspect-ratio:1;display:grid;place-items:center;border:1px solid rgba(151,164,205,.16);border-radius:10px;background:rgba(30,40,66,.58)}
+.matrix-cell .shape-art{width:76%;height:76%}
+.matrix-missing{border:1px dashed #8797d3;background:rgba(112,130,230,.08)}
+.matrix-missing .question-mark{font-size:clamp(28px,6vw,42px)}
+.mode-panel .mode-card{margin-top:8px}
+@media(max-width:650px){.matrix-board{gap:6px;padding:7px;margin:20px auto 24px}.matrix-cell{border-radius:7px}.matrix-cell .shape-art{width:82%;height:82%}}
