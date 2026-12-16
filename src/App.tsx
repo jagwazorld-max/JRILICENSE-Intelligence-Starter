@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Brain, Check, Clock3, RotateCcw, Sparkles, Target, Zap } from "lucide-react";
 import {
   calculateSummary,
+  makeMatrixPuzzle,
   makeSequencePuzzle,
   nextAdaptiveDifficulty,
   type Difficulty,
   type Puzzle,
+  type PuzzleFamily,
   type ResponseRecord,
   type Shape,
   type TestMode
@@ -38,16 +40,20 @@ function ShapeArt({ shape, muted = false }: { shape: Shape; muted?: boolean }) {
   );
 }
 
-function makePuzzle(difficulty: Difficulty, index: number): Puzzle {
-  return makeSequencePuzzle(difficulty, Date.now() + index * 7919 + Math.floor(Math.random() * 100000));
+function makePuzzle(family: PuzzleFamily, difficulty: Difficulty, index: number): Puzzle {
+  const seed = Date.now() + index * 7919 + Math.floor(Math.random() * 100000);
+  return family === "matrix"
+    ? makeMatrixPuzzle(difficulty, seed)
+    : makeSequencePuzzle(difficulty, seed);
 }
 
 export default function App() {
   const [mode, setMode] = useState<TestMode>("adaptive");
+  const [family, setFamily] = useState<PuzzleFamily>("sequence");
   const [screen, setScreen] = useState<"home" | "test" | "results">("home");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
-  const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle(1, 0));
+  const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle("sequence", 1, 0));
   const [selected, setSelected] = useState<Shape | null>(null);
   const [records, setRecords] = useState<ResponseRecord[]>([]);
   const [startedAt, setStartedAt] = useState(0);
@@ -62,14 +68,15 @@ export default function App() {
   const summary = useMemo(() => calculateSummary(records), [records]);
   const progress = screen === "results" ? 100 : (questionIndex / QUESTION_COUNT) * 100;
 
-  function startTest(selectedMode: TestMode) {
+  function startTest(selectedMode: TestMode, selectedFamily: PuzzleFamily) {
     setMode(selectedMode);
+    setFamily(selectedFamily);
     setScreen("test");
     setQuestionIndex(0);
     setDifficulty(1);
     setRecords([]);
     setSelected(null);
-    setPuzzle(makePuzzle(1, 0));
+    setPuzzle(makePuzzle(selectedFamily, 1, 0));
     setStartedAt(Date.now());
     setSeconds(0);
   }
@@ -78,7 +85,12 @@ export default function App() {
     if (!selected) return;
     const elapsedMs = Math.max(0, Date.now() - startedAt);
     const correct = selected === puzzle.answer;
-    const nextRecords = [...records, { correct, elapsedMs, difficulty: puzzle.difficulty }];
+    const nextRecords = [...records, {
+      correct,
+      elapsedMs,
+      difficulty: puzzle.difficulty,
+      family: puzzle.family
+    }];
     setRecords(nextRecords);
 
     if (questionIndex + 1 >= QUESTION_COUNT) {
@@ -92,7 +104,7 @@ export default function App() {
 
     setDifficulty(nextDifficulty);
     setQuestionIndex((value) => value + 1);
-    setPuzzle(makePuzzle(nextDifficulty, questionIndex + 1));
+    setPuzzle(makePuzzle(family, nextDifficulty, questionIndex + 1));
     setSelected(null);
     setStartedAt(Date.now());
     setSeconds(0);
@@ -111,7 +123,7 @@ export default function App() {
           <span className="brand-mark"><Brain size={21} /></span>
           <span>JRILICENSE <b>INTELLIGENCE</b></span>
         </a>
-        <div className="topbar-right"><span className="status-dot" /> COGNITIVE LAB <span className="version">BETA 0.1</span></div>
+        <div className="topbar-right"><span className="status-dot" /> COGNITIVE LAB <span className="version">BETA 0.2</span></div>
       </header>
 
       {screen === "home" && (
@@ -119,22 +131,32 @@ export default function App() {
           <div className="hero-copy">
             <div className="eyebrow"><Sparkles size={14} /> THINK BEYOND THE OBVIOUS</div>
             <h1>Discover how<br /><span>your mind</span> finds patterns.</h1>
-            <p className="hero-description">Explore visual sequences, recognise hidden relationships and solve unfamiliar challenges. Start with a short pattern-recognition assessment.</p>
+            <p className="hero-description">Explore visual sequences, recognise hidden relationships and solve unfamiliar challenges. Start with a short reasoning assessment.</p>
             <div className="feature-row">
               <div><Target size={17} /><span>10 questions</span></div>
               <div><Clock3 size={17} /><span>About 4 minutes</span></div>
               <div><Zap size={17} /><span>Adaptive option</span></div>
             </div>
             <div className="mode-panel">
-              <div className="mode-heading">CHOOSE YOUR TEST MODE</div>
-              <button className="mode-card" onClick={() => startTest("adaptive")}>
+              <div className="mode-heading">CHOOSE A REASONING CHALLENGE</div>
+              <button className="mode-card" onClick={() => startTest("adaptive", "sequence")}>
                 <span className="mode-icon purple"><Zap size={19} /></span>
-                <span className="mode-text"><b>Adaptive challenge</b><small>Difficulty responds to your recent answers.</small></span>
+                <span className="mode-text"><b>Adaptive · Shape sequences</b><small>Difficulty responds to your recent answers.</small></span>
                 <ArrowRight size={19} />
               </button>
-              <button className="mode-card" onClick={() => startTest("fixed")}>
+              <button className="mode-card" onClick={() => startTest("fixed", "sequence")}>
                 <span className="mode-icon blue"><Target size={19} /></span>
-                <span className="mode-text"><b>Fixed progression</b><small>Everyone follows the same difficulty ladder.</small></span>
+                <span className="mode-text"><b>Fixed · Shape sequences</b><small>Everyone follows the same difficulty ladder.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("adaptive", "matrix")}>
+                <span className="mode-icon purple"><Zap size={19} /></span>
+                <span className="mode-text"><b>Adaptive · Matrix reasoning</b><small>Discover the rule in a 3×3 shape grid.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("fixed", "matrix")}>
+                <span className="mode-icon blue"><Target size={19} /></span>
+                <span className="mode-text"><b>Fixed · Matrix reasoning</b><small>Progress through a consistent level ladder.</small></span>
                 <ArrowRight size={19} />
               </button>
             </div>
@@ -163,16 +185,26 @@ export default function App() {
       {screen === "test" && (
         <section className="test-layout">
           <div className="test-header">
-            <div><div className="eyebrow">PATTERN RECOGNITION / ROUND 01</div><h2>Find what comes next.</h2></div>
+            <div><div className="eyebrow">{family === "matrix" ? "MATRIX REASONING / ROUND 01" : "PATTERN RECOGNITION / ROUND 01"}</div><h2>{family === "matrix" ? "Complete the matrix." : "Find what comes next."}</h2></div>
             <div className="test-meta"><span><Clock3 size={15} /> {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</span><span>LEVEL {difficulty}</span></div>
           </div>
           <div className="progress-wrap"><div className="progress-label"><span>QUESTION {questionIndex + 1} OF {QUESTION_COUNT}</span><span>{Math.round(progress)}% COMPLETE</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div></div>
           <div className="question-card">
-            <div className="question-instruction">Study the sequence carefully, then select the shape that should appear next.</div>
-            <div className="sequence-board">
-              {puzzle.sequence.map((shape, index) => <div className="sequence-cell" key={index}><ShapeArt shape={shape} /><span className="cell-index">0{index + 1}</span></div>)}
-              <div className="sequence-cell missing-cell"><span className="question-mark">?</span><span className="cell-index">NEXT</span></div>
-            </div>
+            <div className="question-instruction">{family === "matrix" ? "Study how shapes change across each row and column. Which shape completes the grid?" : "Study the sequence carefully, then select the shape that should appear next."}</div>
+            {puzzle.family === "sequence" ? (
+              <div className="sequence-board">
+                {puzzle.sequence.map((shape, index) => <div className="sequence-cell" key={index}><ShapeArt shape={shape} /><span className="cell-index">0{index + 1}</span></div>)}
+                <div className="sequence-cell missing-cell"><span className="question-mark">?</span><span className="cell-index">NEXT</span></div>
+              </div>
+            ) : (
+              <div className="matrix-board" aria-label="Three by three reasoning matrix">
+                {puzzle.cells.map((shape, index) => (
+                  <div className={`matrix-cell ${shape === null ? "matrix-missing" : ""}`} key={index}>
+                    {shape ? <ShapeArt shape={shape} /> : <span className="question-mark">?</span>}
+                  </div>
+                ))}
+              </div>
+            )}
             <div className="answer-label">SELECT YOUR ANSWER</div>
             <div className="choices-grid">
               {puzzle.choices.map((shape) => (
@@ -192,14 +224,14 @@ export default function App() {
       {screen === "results" && (
         <section className="results-layout">
           <div className="eyebrow"><Sparkles size={14} /> ASSESSMENT COMPLETE</div>
-          <h2>Your pattern session,<br /><span>decoded.</span></h2>
+          <h2>Your reasoning session,<br /><span>decoded.</span></h2>
           <div className="results-card">
             <div className="score-block"><span className="score-label">ANSWER ACCURACY</span><strong>{summary.accuracy}<small>%</small></strong><span className="score-sub">{summary.correct} correct out of {summary.total}</span></div>
             <div className="result-stats"><div><span>AVERAGE RESPONSE</span><b>{summary.averageTimeSeconds}s</b></div><div><span>QUESTIONS</span><b>{summary.total}</b></div><div><span>TEST MODE</span><b>{mode === "adaptive" ? "Adaptive" : "Fixed"}</b></div></div>
           </div>
-          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
-          <div className="result-actions"><button className="primary-button" onClick={() => startTest(mode)}><RotateCcw size={17} /> Try another session</button><button className="secondary-button" onClick={restart}>Back to overview</button></div>
-          <p className="result-disclaimer">This result reflects performance on this short prototype task only. It is not an IQ score, diagnosis or measure of a person's overall intelligence.</p>
+          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty} · {record.family === "matrix" ? "Matrix" : "Sequence"}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
+          <div className="result-actions"><button className="primary-button" onClick={() => startTest(mode, family)}><RotateCcw size={17} /> Try another session</button><button className="secondary-button" onClick={restart}>Back to overview</button></div>
+          <p className="result-disclaimer">This result reflects performance on these prototype reasoning tasks only. It is not an IQ score, diagnosis or measure of a person's overall intelligence.</p>
         </section>
       )}
 
