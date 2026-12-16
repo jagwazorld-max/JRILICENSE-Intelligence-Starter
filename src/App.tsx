@@ -57,7 +57,7 @@ export default function App() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
   const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle("sequence", 1, 0));
-  const [selected, setSelected] = useState<Shape | number | null>(null);
+  const [selected, setSelected] = useState<Shape | number | string | null>(null);
   const [records, setRecords] = useState<ResponseRecord[]>([]);
   const [startedAt, setStartedAt] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -237,13 +237,13 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            ) : (
+            ) : puzzle.family === "spatial" ? (
               <div className="spatial-stage">
                 <div className="spatial-reference"><span className="spatial-label">REFERENCE</span><ShapeArt shape="triangle" /><span className="spatial-caption">Rotate {puzzle.rotation}° clockwise</span></div>
                 <div className="spatial-arrow">→</div>
                 <div className="spatial-target"><span className="spatial-label">TARGET ORIENTATION</span><span className="question-mark">?</span></div>
               </div>
-            )}
+            ) : null}
             {puzzle.family === "working-memory" && (
               <div className="memory-sequence" aria-live="polite">
                 {showMemoryStimulus ? puzzle.sequence.map((shape, index) => <div className="memory-symbol" key={index}><ShapeArt shape={shape} /><span>{index + 1}</span></div>) : <div className="memory-hidden"><Brain size={28} /><span>Sequence hidden — recall it now</span></div>}
