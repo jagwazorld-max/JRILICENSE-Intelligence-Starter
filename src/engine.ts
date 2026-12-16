@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial";
 
 interface BasePuzzle {
   id: string;
@@ -17,6 +17,13 @@ export interface SequencePuzzle extends BasePuzzle {
   sequence: Shape[];
 }
 
+export interface SpatialPuzzle extends BasePuzzle {
+  family: "spatial";
+  target: Shape;
+  rotation: 90 | 180 | 270;
+  optionRotations: Record<Shape, number>;
+}
+
 export interface MatrixPuzzle extends BasePuzzle {
   family: "matrix";
   /** Nine cells in row-major order. The final cell is null and must be solved. */
@@ -24,7 +31,7 @@ export interface MatrixPuzzle extends BasePuzzle {
   rule: string;
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle;
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -120,6 +127,22 @@ export function makeMatrixPuzzle(difficulty: Difficulty, seed = Date.now()): Mat
   };
 }
 
+/** Generates a mental-rotation item with one matching target silhouette. */
+export function makeSpatialPuzzle(difficulty: Difficulty, seed = Date.now()): SpatialPuzzle {
+  const random = seededRandom(seed);
+  const target: Shape = random() < 0.5 ? "triangle" : "diamond";
+  const rotations = [90, 180, 270] as const;
+  const rotation = rotations[Math.floor(random() * rotations.length)];
+  const optionRotations = Object.fromEntries(SHAPES.map((shape) => [
+    shape, shape === target ? rotation : Math.floor(random() * 4) * 90
+  ])) as Record<Shape, number>;
+  return {
+    id: "spatial-" + difficulty + "-" + (seed >>> 0),
+    family: "spatial", difficulty, target, rotation, optionRotations,
+    choices: makeChoices(target, random), answer: target,
+    explanation: "Mentally rotate the " + target + " by " + rotation + " degrees. The matching silhouette is " + target + "."
+  };
+}
 export function nextAdaptiveDifficulty(
   current: Difficulty,
   recentResults: boolean[]
