@@ -76,7 +76,7 @@ export default function App() {
 
   function submitAnswer() {
     if (!selected) return;
-    const elapsedMs = Math.max(0, Date.now() - startedAt - seconds * 1000);
+    const elapsedMs = Math.max(0, Date.now() - startedAt);
     const correct = selected === puzzle.answer;
     const nextRecords = [...records, { correct, elapsedMs, difficulty: puzzle.difficulty }];
     setRecords(nextRecords);
