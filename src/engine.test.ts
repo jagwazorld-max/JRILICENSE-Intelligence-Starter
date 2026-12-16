@@ -105,6 +105,17 @@ describe("numerical reasoning generator", () => {
     expect(makeNumericalPuzzle(5, 8312)).toEqual(makeNumericalPuzzle(5, 8312));
   });
 
+  it("alternates addition and multiplication at the highest level", () => {
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const puzzle = makeNumericalPuzzle(5, seed);
+      const add = puzzle.sequence[1] - puzzle.sequence[0];
+      expect(puzzle.sequence[2]).toBe(puzzle.sequence[1] * 2);
+      expect(puzzle.sequence[3]).toBe(puzzle.sequence[2] + add);
+      expect(puzzle.sequence[4]).toBe(puzzle.sequence[3] * 2);
+      expect(puzzle.answer).toBe(puzzle.sequence[4] + add);
+    }
+  });
+
   it("uses a consistent arithmetic or geometric progression below level five", () => {
     for (const difficulty of [1, 2, 3, 4] as const) {
       const puzzle = makeNumericalPuzzle(difficulty, 1200 + difficulty);
