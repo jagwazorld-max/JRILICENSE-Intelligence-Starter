@@ -17,11 +17,12 @@ export interface SequencePuzzle extends BasePuzzle {
   sequence: Shape[];
 }
 
-export interface SpatialPuzzle extends BasePuzzle {
+export interface SpatialPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   family: "spatial";
-  target: Shape;
+  target: "triangle";
   rotation: 90 | 180 | 270;
-  optionRotations: Record<Shape, number>;
+  choices: number[];
+  answer: number;
 }
 
 export interface MatrixPuzzle extends BasePuzzle {
@@ -127,20 +128,16 @@ export function makeMatrixPuzzle(difficulty: Difficulty, seed = Date.now()): Mat
   };
 }
 
-/** Generates a mental-rotation item with one matching target silhouette. */
+/** Generates a true mental-rotation item with four orientation choices. */
 export function makeSpatialPuzzle(difficulty: Difficulty, seed = Date.now()): SpatialPuzzle {
   const random = seededRandom(seed);
-  const target: Shape = random() < 0.5 ? "triangle" : "diamond";
-  const rotations = [90, 180, 270] as const;
-  const rotation = rotations[Math.floor(random() * rotations.length)];
-  const optionRotations = Object.fromEntries(SHAPES.map((shape) => [
-    shape, shape === target ? rotation : Math.floor(random() * 4) * 90
-  ])) as Record<Shape, number>;
+  const rotations = [0, 90, 180, 270];
+  const rotation = ([90, 180, 270] as const)[Math.floor(random() * 3)];
   return {
     id: "spatial-" + difficulty + "-" + (seed >>> 0),
-    family: "spatial", difficulty, target, rotation, optionRotations,
-    choices: makeChoices(target, random), answer: target,
-    explanation: "Mentally rotate the " + target + " by " + rotation + " degrees. The matching silhouette is " + target + "."
+    family: "spatial", difficulty, target: "triangle", rotation,
+    choices: shuffle(rotations, random), answer: rotation,
+    explanation: "Rotate the reference triangle " + rotation + " degrees clockwise. The correct orientation is " + rotation + " degrees."
   };
 }
 export function nextAdaptiveDifficulty(
