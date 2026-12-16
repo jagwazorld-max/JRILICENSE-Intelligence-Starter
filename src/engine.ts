@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory";
 
 interface BasePuzzle {
   id: string;
@@ -32,7 +32,14 @@ export interface MatrixPuzzle extends BasePuzzle {
   rule: string;
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle;
+export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "working-memory";
+  sequence: Shape[];
+  choices: Shape[][];
+  answer: Shape[];
+}
+
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -140,6 +147,31 @@ export function makeSpatialPuzzle(difficulty: Difficulty, seed = Date.now()): Sp
     explanation: "Rotate the reference triangle " + rotation + " degrees clockwise. The correct orientation is " + rotation + " degrees."
   };
 }
+/** Builds a recall task with four distinct symbol sequences. */
+export function makeWorkingMemoryPuzzle(difficulty: Difficulty, seed = Date.now()): WorkingMemoryPuzzle {
+  const random = seededRandom(seed);
+  const length = Math.min(8, 3 + difficulty);
+  const sequence = Array.from({ length }, () => SHAPES[Math.floor(random() * SHAPES.length)]);
+  const options: Shape[][] = [sequence];
+  while (options.length < 4) {
+    const candidate = [...sequence];
+    const changes = Math.min(candidate.length, 1 + Math.floor(random() * Math.min(3, difficulty)));
+    const changed = new Set<number>();
+    while (changed.size < changes) changed.add(Math.floor(random() * candidate.length));
+    for (const index of changed) {
+      const alternatives = SHAPES.filter((shape) => shape !== candidate[index]);
+      candidate[index] = alternatives[Math.floor(random() * alternatives.length)];
+    }
+    if (!options.some((option) => option.join("|") === candidate.join("|"))) options.push(candidate);
+  }
+  return {
+    id: "memory-" + difficulty + "-" + (seed >>> 0),
+    family: "working-memory", difficulty, sequence,
+    choices: shuffle(options, random), answer: sequence,
+    explanation: "Recall the symbols in their original order. The correct sequence contains " + sequence.length + " symbols."
+  };
+}
+
 export function nextAdaptiveDifficulty(
   current: Difficulty,
   recentResults: boolean[]
