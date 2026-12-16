@@ -126,3 +126,6 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 .number-choice{min-height:83px;justify-content:center}
 .number-choice strong{font-size:24px;color:#dce3ff;font-variant-numeric:tabular-nums}
 @media(max-width:650px){.number-sequence{gap:5px;margin:23px auto 26px}.number-cell{min-width:clamp(48px,14vw,65px);height:72px;font-size:19px}.number-cell small{font-size:8px;left:5px;bottom:5px}.number-choice strong{font-size:20px}}
+
+/* Deductive reasoning */
+.deduction-panel{max-width:720px;margin:30px auto 34px;padding:clamp(20px,4vw,34px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78));text-align:left}.deduction-premises{font-size:clamp(17px,2.5vw,22px);line-height:1.65;color:#e3e9ff;font-weight:600}.deduction-question{margin-top:24px;padding-top:18px;border-top:1px solid rgba(151,164,205,.18);font-size:14px;line-height:1.6;color:#aebbe0}.deduction-choice{justify-content:flex-start!important;text-align:left;gap:14px!important;min-height:72px;padding:14px 18px!important}.deduction-choice>span:nth-child(2){flex:1;line-height:1.45}.deduction-letter{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:rgba(122,143,232,.14);color:#b9c7ff;font-weight:700;font-size:12px}
