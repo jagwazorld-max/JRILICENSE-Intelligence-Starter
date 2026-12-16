@@ -177,15 +177,13 @@ export function makeNumericalPuzzle(difficulty: Difficulty, seed = Date.now()): 
     rule = `Multiply by ${factor} at every step.`;
   } else {
     const add = 2 + Math.floor(random() * 3);
-    const multiply = 2;
     let value = start;
     sequence = [value];
     for (let index = 0; index < 4; index += 1) {
-      value = index % 2 === 0 ? value + add : value * multiply;
+      value = index % 2 === 0 ? value + add : value * 2;
       sequence.push(value);
     }
-    answer = sequence[4] % 2 === 0 ? sequence[4] + add : sequence[4] * multiply;
-    // The next operation alternates after the four visible transitions.
+    // Four transitions end on multiplication, so the next operation is addition.
     answer = sequence[4] + add;
     rule = `Alternate adding ${add}, then multiplying by 2.`;
   }
