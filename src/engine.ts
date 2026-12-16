@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive";
 
 interface BasePuzzle {
   id: string;
@@ -40,6 +40,15 @@ export interface NumericalPuzzle extends Omit<BasePuzzle, "choices" | "answer"> 
   rule: string;
 }
 
+export interface DeductivePuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "deductive";
+  prompt: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  rule: string;
+}
+
 export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   family: "working-memory";
   sequence: Shape[];
@@ -47,7 +56,7 @@ export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answe
   answer: Shape[];
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle;
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -206,6 +215,29 @@ export function makeNumericalPuzzle(difficulty: Difficulty, seed = Date.now()): 
     rule,
     explanation: `${rule} The next number is ${answer}.`
   };
+}
+
+
+/** Generates short, rule-based deduction questions with one logically necessary answer. */
+export function makeDeductivePuzzle(difficulty: Difficulty, seed = Date.now()): DeductivePuzzle {
+  const random = seededRandom(seed);
+  const sets = [
+    { a: "Lumas", b: "Neris", c: "Tovens" },
+    { a: "Ardens", b: "Belors", c: "Cavins" },
+    { a: "Mivens", b: "Orlaks", c: "Praxes" },
+    { a: "Rellins", b: "Sovars", c: "Tremas" },
+    { a: "Drelks", b: "Farnis", c: "Gorals" }
+  ];
+  const names = sets[Math.floor(random() * sets.length)];
+  const variants = [
+    { prompt: `Every ${names.a} is a ${names.b}. Every ${names.b} is a ${names.c}.`, question: "Which conclusion must be true?", answer: `Every ${names.a} is a ${names.c}.`, wrong: [`Every ${names.c} is a ${names.a}.`, `No ${names.a} is a ${names.c}.`, `Some ${names.b} are not ${names.c}.`], rule: "If all A are B and all B are C, then all A must be C." },
+    { prompt: `No ${names.a} are ${names.b}. All ${names.c} are ${names.a}.`, question: `What must be true about ${names.c} and ${names.b}?`, answer: `No ${names.c} are ${names.b}.`, wrong: [`All ${names.b} are ${names.c}.`, `Some ${names.c} must be ${names.b}.`, `All ${names.a} are ${names.c}.`], rule: "If C is entirely inside A, and A never overlaps B, C cannot overlap B." },
+    { prompt: `If a device is in ${names.a} mode, its indicator is blue. The indicator is not blue.`, question: "What follows logically?", answer: `The device is not in ${names.a} mode.`, wrong: [`The device is definitely switched off.`, `The device must be in ${names.b} mode.`, "The indicator is always red."], rule: "Modus tollens: if P implies Q, and Q is false, P must be false." },
+    { prompt: "If the archive is locked, a key is required. A key is not required.", question: "Which conclusion follows?", answer: "The archive is not locked.", wrong: ["The archive has been destroyed.", "A key is missing.", "The archive is open to everyone."], rule: "If P implies Q, then not Q implies not P (modus tollens)." },
+    { prompt: `Some ${names.a} are ${names.b}. All ${names.b} are ${names.c}.`, question: "Which statement must be true?", answer: `Some ${names.a} are ${names.c}.`, wrong: [`All ${names.a} are ${names.c}.`, `No ${names.a} are ${names.c}.`, `All ${names.c} are ${names.a}.`], rule: "The members known to be both A and B must also be C because every B is C." }
+  ];
+  const item = variants[(difficulty - 1 + Math.floor(random() * difficulty)) % variants.length];
+  return { id: `deductive-${difficulty}-${seed >>> 0}`, family: "deductive", difficulty, prompt: item.prompt, question: item.question, choices: shuffle([item.answer, ...item.wrong], random), answer: item.answer, rule: item.rule, explanation: `${item.rule} ${item.answer}` };
 }
 
 /** Builds a recall task with four distinct symbol sequences. */
