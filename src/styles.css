@@ -111,3 +111,6 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 .matrix-missing .question-mark{font-size:clamp(28px,6vw,42px)}
 .mode-panel .mode-card{margin-top:8px}
 @media(max-width:650px){.matrix-board{gap:6px;padding:7px;margin:20px auto 24px}.matrix-cell{border-radius:7px}.matrix-cell .shape-art{width:82%;height:82%}}
+
+/* Spatial rotation reasoning */
+.spatial-stage{display:flex;align-items:center;justify-content:center;gap:25px;margin:28px auto 32px;max-width:470px}.spatial-reference,.spatial-target{width:155px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(151,164,205,.18);border-radius:14px;background:rgba(30,40,66,.5)}.spatial-reference .shape-art{width:83px;height:83px}.spatial-label{font:9px "DM Mono",monospace;letter-spacing:1px;color:#7889b6}.spatial-caption{font-size:10px;color:#aab5cb}.spatial-target{border-style:dashed;border-color:#8797d3;background:rgba(112,130,230,.06)}.spatial-arrow{font-size:24px;color:#9eafff}.choice-button>div{display:grid;place-items:center}@media(max-width:650px){.spatial-stage{gap:10px}.spatial-reference,.spatial-target{width:125px;height:145px}.spatial-reference .shape-art{width:70px;height:70px}.spatial-caption{font-size:9px}}
