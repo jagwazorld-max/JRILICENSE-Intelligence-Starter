@@ -3,6 +3,7 @@ import { ArrowRight, Brain, Check, Clock3, RotateCcw, Sparkles, Target, Zap } fr
 import {
   calculateSummary,
   makeMatrixPuzzle,
+  makeNumericalPuzzle,
   makeSequencePuzzle,
   makeSpatialPuzzle,
   makeWorkingMemoryPuzzle,
@@ -47,6 +48,7 @@ function makePuzzle(family: PuzzleFamily, difficulty: Difficulty, index: number)
   if (family === "matrix") return makeMatrixPuzzle(difficulty, seed);
   if (family === "spatial") return makeSpatialPuzzle(difficulty, seed);
   if (family === "working-memory") return makeWorkingMemoryPuzzle(difficulty, seed);
+  if (family === "numerical") return makeNumericalPuzzle(difficulty, seed);
   return makeSequencePuzzle(difficulty, seed);
 }
 
@@ -182,6 +184,16 @@ export default function App() {
                 <span className="mode-text"><b>Fixed · Spatial rotation</b><small>Practice visualisation at a steady difficulty.</small></span>
                 <ArrowRight size={19} />
               </button>
+              <button className="mode-card" onClick={() => startTest("adaptive", "numerical")}>
+                <span className="mode-icon purple"><Zap size={19} /></span>
+                <span className="mode-text"><b>Adaptive · Numerical reasoning</b><small>Decode number patterns and changing rules.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("fixed", "numerical")}>
+                <span className="mode-icon blue"><Target size={19} /></span>
+                <span className="mode-text"><b>Fixed · Numerical reasoning</b><small>Progress through number challenges steadily.</small></span>
+                <ArrowRight size={19} />
+              </button>
               <button className="mode-card" onClick={() => startTest("adaptive", "working-memory")}>
                 <span className="mode-icon purple"><Zap size={19} /></span>
                 <span className="mode-text"><b>Adaptive · Working memory</b><small>Memorise symbols, then recall their exact order.</small></span>
@@ -218,12 +230,12 @@ export default function App() {
       {screen === "test" && (
         <section className="test-layout">
           <div className="test-header">
-            <div><div className="eyebrow">{family === "matrix" ? "MATRIX REASONING / ROUND 01" : family === "spatial" ? "SPATIAL REASONING / ROUND 01" : family === "working-memory" ? "WORKING MEMORY / ROUND 01" : "PATTERN RECOGNITION / ROUND 01"}</div><h2>{family === "matrix" ? "Complete the matrix." : family === "spatial" ? "Rotate it in your mind." : family === "working-memory" ? "Remember the sequence." : "Find what comes next."}</h2></div>
+            <div><div className="eyebrow">{family === "matrix" ? "MATRIX REASONING / ROUND 01" : family === "spatial" ? "SPATIAL REASONING / ROUND 01" : family === "working-memory" ? "WORKING MEMORY / ROUND 01" : family === "numerical" ? "NUMERICAL REASONING / ROUND 01" : "PATTERN RECOGNITION / ROUND 01"}</div><h2>{family === "matrix" ? "Complete the matrix." : family === "spatial" ? "Rotate it in your mind." : family === "working-memory" ? "Remember the sequence." : family === "numerical" ? "Find the missing number." : "Find what comes next."}</h2></div>
             <div className="test-meta"><span><Clock3 size={15} /> {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</span><span>LEVEL {difficulty}</span></div>
           </div>
           <div className="progress-wrap"><div className="progress-label"><span>QUESTION {questionIndex + 1} OF {QUESTION_COUNT}</span><span>{Math.round(progress)}% COMPLETE</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div></div>
           <div className="question-card">
-            <div className="question-instruction">{family === "matrix" ? "Study how shapes change across each row and column. Which shape completes the grid?" : family === "spatial" ? "Imagine rotating the reference shape by the stated angle. Select the matching silhouette." : family === "working-memory" ? (showMemoryStimulus ? "Memorise these symbols in order. They will disappear shortly." : "Now reproduce the exact symbol sequence from memory.") : "Study the sequence carefully, then select the shape that should appear next."}</div>
+            <div className="question-instruction">{family === "matrix" ? "Study how shapes change across each row and column. Which shape completes the grid?" : family === "spatial" ? "Imagine rotating the reference shape by the stated angle. Select the matching silhouette." : family === "working-memory" ? (showMemoryStimulus ? "Memorise these symbols in order. They will disappear shortly." : "Now reproduce the exact symbol sequence from memory.") : family === "numerical" ? "Study the number pattern and work out the rule. Which number comes next?" : "Study the sequence carefully, then select the shape that should appear next."}</div>
             {puzzle.family === "sequence" ? (
               <div className="sequence-board">
                 {puzzle.sequence.map((shape, index) => <div className="sequence-cell" key={index}><ShapeArt shape={shape} /><span className="cell-index">0{index + 1}</span></div>)}
@@ -237,6 +249,11 @@ export default function App() {
                   </div>
                 ))}
               </div>
+            ) : puzzle.family === "numerical" ? (
+              <div className="number-sequence" aria-label="Number pattern">
+                {puzzle.sequence.map((number, index) => <div className="number-cell" key={index}><span>{number}</span><small>{String(index + 1).padStart(2, "0")}</small></div>)}
+                <div className="number-cell number-missing"><span>?</span><small>NEXT</small></div>
+              </div>
             ) : puzzle.family === "spatial" ? (
               <div className="spatial-stage">
                 <div className="spatial-reference"><span className="spatial-label">REFERENCE</span><ShapeArt shape="triangle" /><span className="spatial-caption">Rotate {puzzle.rotation}° clockwise</span></div>
@@ -249,7 +266,7 @@ export default function App() {
                 {showMemoryStimulus ? puzzle.sequence.map((shape, index) => <div className="memory-symbol" key={index}><ShapeArt shape={shape} /><span>{index + 1}</span></div>) : <div className="memory-hidden"><Brain size={28} /><span>Sequence hidden — recall it now</span></div>}
               </div>
             )}
-            {puzzle.family !== "working-memory" && <div className="answer-label">SELECT YOUR ANSWER</div>}
+            {puzzle.family !== "working-memory" && <div className="answer-label">{puzzle.family === "numerical" ? "CHOOSE THE NEXT NUMBER" : "SELECT YOUR ANSWER"}</div>}
             {puzzle.family === "working-memory" && !showMemoryStimulus && <div className="answer-label">REBUILD THE SEQUENCE</div>}
             {puzzle.family !== "working-memory" || !showMemoryStimulus ? <div className={family === "working-memory" ? "choices-grid memory-choices-grid" : "choices-grid"}>
               {puzzle.family === "working-memory" ? (
@@ -261,6 +278,8 @@ export default function App() {
                     {selected === key && <Check className="choice-check" size={16} />}
                   </button>;
                 })
+              ) : puzzle.family === "numerical" ? (
+                puzzle.choices.map((number) => <button key={number} className={`choice-button number-choice ${selected === number ? "selected" : ""}`} onClick={() => setSelected(number)} aria-pressed={selected === number}><strong>{number}</strong>{selected === number && <Check className="choice-check" size={16} />}</button>)
               ) : puzzle.family === "spatial" ? (
                 puzzle.choices.map((angle) => (
                   <button key={angle} className={`choice-button ${selected === angle ? "selected" : ""}`} onClick={() => setSelected(angle)} aria-pressed={selected === angle}>
@@ -291,7 +310,7 @@ export default function App() {
             <div className="score-block"><span className="score-label">ANSWER ACCURACY</span><strong>{summary.accuracy}<small>%</small></strong><span className="score-sub">{summary.correct} correct out of {summary.total}</span></div>
             <div className="result-stats"><div><span>AVERAGE RESPONSE</span><b>{summary.averageTimeSeconds}s</b></div><div><span>QUESTIONS</span><b>{summary.total}</b></div><div><span>TEST MODE</span><b>{mode === "adaptive" ? "Adaptive" : "Fixed"}</b></div></div>
           </div>
-          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty} · {record.family === "matrix" ? "Matrix" : record.family === "spatial" ? "Spatial" : record.family === "working-memory" ? "Working memory" : "Sequence"}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
+          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty} · {record.family === "matrix" ? "Matrix" : record.family === "spatial" ? "Spatial" : record.family === "working-memory" ? "Working memory" : record.family === "numerical" ? "Numerical" : "Sequence"}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
           <div className="result-actions"><button className="primary-button" onClick={() => startTest(mode, family)}><RotateCcw size={17} /> Try another session</button><button className="secondary-button" onClick={restart}>Back to overview</button></div>
           <p className="result-disclaimer">This result reflects performance on these prototype reasoning tasks only. It is not an IQ score, diagnosis or measure of a person's overall intelligence.</p>
         </section>
