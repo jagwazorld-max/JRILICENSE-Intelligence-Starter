@@ -11,7 +11,6 @@ import {
   type PuzzleFamily,
   type ResponseRecord,
   type Shape,
-  type SpatialPuzzle,
   type TestMode
 } from "./engine";
 
@@ -56,7 +55,7 @@ export default function App() {
   const [questionIndex, setQuestionIndex] = useState(0);
   const [difficulty, setDifficulty] = useState<Difficulty>(1);
   const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle("sequence", 1, 0));
-  const [selected, setSelected] = useState<Shape | null>(null);
+  const [selected, setSelected] = useState<Shape | number | null>(null);
   const [records, setRecords] = useState<ResponseRecord[]>([]);
   const [startedAt, setStartedAt] = useState(0);
   const [seconds, setSeconds] = useState(0);
@@ -217,16 +216,24 @@ export default function App() {
               </div>
             ) : (
               <div className="spatial-stage">
-                <div className="spatial-reference"><span className="spatial-label">REFERENCE</span><ShapeArt shape={puzzle.target} /><span className="spatial-caption">Rotate {puzzle.rotation}° clockwise</span></div>
+                <div className="spatial-reference"><span className="spatial-label">REFERENCE</span><ShapeArt shape="triangle" /><span className="spatial-caption">Rotate {puzzle.rotation}° clockwise</span></div>
                 <div className="spatial-arrow">→</div>
                 <div className="spatial-target"><span className="spatial-label">TARGET ORIENTATION</span><span className="question-mark">?</span></div>
               </div>
             )}
             <div className="answer-label">SELECT YOUR ANSWER</div>
             <div className="choices-grid">
-              {puzzle.choices.map((shape) => (
+              {puzzle.family === "spatial" ? (
+                puzzle.choices.map((angle) => (
+                  <button key={angle} className={`choice-button ${selected === angle ? "selected" : ""}`} onClick={() => setSelected(angle)} aria-pressed={selected === angle}>
+                    <div style={{ transform: "rotate(" + angle + "deg)" }}><ShapeArt shape="triangle" /></div>
+                    <span>{angle}° rotation</span>
+                    {selected === angle && <Check className="choice-check" size={16} />}
+                  </button>
+                ))
+              ) : puzzle.choices.map((shape) => (
                 <button key={shape} className={`choice-button ${selected === shape ? "selected" : ""}`} onClick={() => setSelected(shape)} aria-pressed={selected === shape}>
-                  <div style={{ transform: puzzle.family === "spatial" ? "rotate(" + (puzzle as SpatialPuzzle).optionRotations[shape] + "deg)" : undefined }}><ShapeArt shape={shape} /></div>
+                  <ShapeArt shape={shape} />
                   <span>{shape}</span>
                   {selected === shape && <Check className="choice-check" size={16} />}
                 </button>
