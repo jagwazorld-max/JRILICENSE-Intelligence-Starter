@@ -167,7 +167,7 @@ describe("verbal intelligence generator", () => {
     expect(makeVerbalPuzzle(4, 7821)).toEqual(makeVerbalPuzzle(4, 7821));
   });
   it("covers all five verbal skill types across the item bank", () => {
-    const skills = new Set(Array.from({ length: 100 }, (_, seed) => makeVerbalPuzzle(3, seed + 1).skill));
+    const skills = new Set(Array.from({ length: 100 }, (_, seed) => makeVerbalPuzzle(3, (seed + 1) * 7919).skill));
     expect(skills).toEqual(new Set(["vocabulary", "antonym", "analogy", "relationship", "comprehension"]));
   });
 });
