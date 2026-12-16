@@ -83,7 +83,7 @@ export default function App() {
   }
 
   function submitAnswer() {
-    if (!selected) return;
+    if (selected === null) return;
     const elapsedMs = Math.max(0, Date.now() - startedAt);
     const correct = selected === puzzle.answer;
     const nextRecords = [...records, {
@@ -240,7 +240,7 @@ export default function App() {
               ))}
             </div>
           </div>
-          <div className="test-footer"><button className="text-button" onClick={restart}>Exit assessment</button><button className="primary-button" disabled={!selected} onClick={submitAnswer}> {questionIndex + 1 === QUESTION_COUNT ? "View results" : "Confirm answer"} <ArrowRight size={17} /></button></div>
+          <div className="test-footer"><button className="text-button" onClick={restart}>Exit assessment</button><button className="primary-button" disabled={selected === null} onClick={submitAnswer}> {questionIndex + 1 === QUESTION_COUNT ? "View results" : "Confirm answer"} <ArrowRight size={17} /></button></div>
           <p className="test-disclaimer">Take your time. Accuracy matters more than speed.</p>
         </section>
       )}
