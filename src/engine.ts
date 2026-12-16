@@ -1,20 +1,36 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
+export type PuzzleFamily = "sequence" | "matrix";
 
-export interface Puzzle {
+interface BasePuzzle {
   id: string;
+  family: PuzzleFamily;
   difficulty: Difficulty;
-  sequence: Shape[];
   choices: Shape[];
   answer: Shape;
   explanation: string;
 }
 
+export interface SequencePuzzle extends BasePuzzle {
+  family: "sequence";
+  sequence: Shape[];
+}
+
+export interface MatrixPuzzle extends BasePuzzle {
+  family: "matrix";
+  /** Nine cells in row-major order. The final cell is null and must be solved. */
+  cells: (Shape | null)[];
+  rule: string;
+}
+
+export type Puzzle = SequencePuzzle | MatrixPuzzle;
+
 export interface ResponseRecord {
   correct: boolean;
   elapsedMs: number;
   difficulty: Difficulty;
+  family: PuzzleFamily;
 }
 
 const SHAPES: Shape[] = ["circle", "triangle", "square", "diamond", "hexagon"];
@@ -43,7 +59,12 @@ function shuffle<T>(items: T[], random: () => number): T[] {
   return result;
 }
 
-export function makeSequencePuzzle(difficulty: Difficulty, seed = Date.now()): Puzzle {
+function makeChoices(answer: Shape, random: () => number): Shape[] {
+  const distractors = shuffle(SHAPES.filter((shape) => shape !== answer), random).slice(0, 3);
+  return shuffle([answer, ...distractors], random);
+}
+
+export function makeSequencePuzzle(difficulty: Difficulty, seed = Date.now()): SequencePuzzle {
   const rule = RULES[difficulty];
   const random = seededRandom(seed);
   const start = Math.floor(random() * SHAPES.length);
@@ -51,16 +72,51 @@ export function makeSequencePuzzle(difficulty: Difficulty, seed = Date.now()): P
     SHAPES[(start + index * rule.step) % SHAPES.length]
   );
   const answer = SHAPES[(start + rule.visible * rule.step) % SHAPES.length];
-  const distractors = shuffle(SHAPES.filter((shape) => shape !== answer), random).slice(0, 3);
-  const choices = shuffle([answer, ...distractors], random);
 
   return {
     id: `sequence-${difficulty}-${seed >>> 0}`,
+    family: "sequence",
     difficulty,
     sequence,
-    choices,
+    choices: makeChoices(answer, random),
     answer,
     explanation: `${rule.description} The missing shape is ${answer}.`
+  };
+}
+
+/**
+ * Generates a 3×3 matrix. Each move right and each move down follows a
+ * consistent modular shape transformation. Difficulty changes both steps.
+ */
+export function makeMatrixPuzzle(difficulty: Difficulty, seed = Date.now()): MatrixPuzzle {
+  const random = seededRandom(seed);
+  const start = Math.floor(random() * SHAPES.length);
+  const rowStep = difficulty >= 4 ? 2 : 1;
+  const columnStep = difficulty >= 3 ? 2 : 1;
+  const cells: (Shape | null)[] = [];
+
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 3; column += 1) {
+      const isMissing = row === 2 && column === 2;
+      const shape = SHAPES[(start + row * rowStep + column * columnStep) % SHAPES.length];
+      cells.push(isMissing ? null : shape);
+    }
+  }
+
+  const answer = SHAPES[(start + 2 * rowStep + 2 * columnStep) % SHAPES.length];
+  const rowDescription = rowStep === 1 ? "one shape forward" : "two shapes forward";
+  const columnDescription = columnStep === 1 ? "one shape forward" : "two shapes forward";
+  const rule = `Moving right advances ${columnDescription}; moving down advances ${rowDescription}. Continue both rules into the final cell.`;
+
+  return {
+    id: `matrix-${difficulty}-${seed >>> 0}`,
+    family: "matrix",
+    difficulty,
+    cells,
+    choices: makeChoices(answer, random),
+    answer,
+    rule,
+    explanation: `${rule} The missing shape is ${answer}.`
   };
 }
 
