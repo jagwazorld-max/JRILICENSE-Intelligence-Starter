@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   makeMatrixPuzzle,
+  makeDeductivePuzzle,
   makeNumericalPuzzle,
   makeSequencePuzzle,
   makeSpatialPuzzle,
@@ -123,5 +124,25 @@ describe("numerical reasoning generator", () => {
       const ratios = puzzle.sequence.slice(1).map((value, index) => value / puzzle.sequence[index]);
       expect(differences.every((value) => value === differences[0]) || ratios.every((value) => value === ratios[0])).toBe(true);
     }
+  });
+});
+
+describe("deductive reasoning generator", () => {
+  it("creates four unique conclusions including the keyed answer", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      const puzzle = makeDeductivePuzzle(difficulty, difficulty * 991);
+      expect(puzzle.choices).toHaveLength(4);
+      expect(new Set(puzzle.choices).size).toBe(4);
+      expect(puzzle.choices).toContain(puzzle.answer);
+      expect(puzzle.prompt.length).toBeGreaterThan(10);
+      expect(puzzle.question.length).toBeGreaterThan(5);
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeDeductivePuzzle(4, 9123)).toEqual(makeDeductivePuzzle(4, 9123));
+  });
+  it("produces a valid transitive syllogism conclusion at level one", () => {
+    const puzzle = makeDeductivePuzzle(1, 1);
+    expect(puzzle.answer).toMatch(/^Every .+ is a .+\.$/);
   });
 });
