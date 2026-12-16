@@ -8,7 +8,8 @@ A responsive cognitive-reasoning assessment prototype for web, Android and iOS.
 - **Spatial rotation:** mentally rotate a reference triangle and select the matching orientation.
 - **Working memory:** briefly memorise a sequence of symbols, then identify its exact order from four choices.
 - **Numerical reasoning:** continue arithmetic and geometric sequences, then solve alternating-operation patterns with four numeric choices.
-- Five difficulty levels for sequence, matrix and numerical generators, with fixed and adaptive session modes. Numerical difficulty progresses from arithmetic to geometric and alternating-operation patterns. Spatial rotation currently uses a four-orientation item format. Working-memory sequence length grows from four to eight symbols across difficulty levels.
+- **Deductive reasoning:** evaluate syllogisms, conditional statements and necessary conclusions using only the supplied premises.
+- Five difficulty levels for sequence, matrix, numerical and deductive generators, with fixed and adaptive session modes. Numerical difficulty progresses from arithmetic to geometric and alternating-operation patterns. Spatial rotation currently uses a four-orientation item format. Working-memory sequence length grows from four to eight symbols across difficulty levels.
 - **Fixed progression** and **adaptive difficulty** assessment modes.
 - Ten-question sessions with response-time tracking, accuracy summary and per-question review.
 - Responsive React + TypeScript web interface.
