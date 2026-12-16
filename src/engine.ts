@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal";
 
 interface BasePuzzle {
   id: string;
@@ -49,6 +49,16 @@ export interface DeductivePuzzle extends Omit<BasePuzzle, "choices" | "answer"> 
   rule: string;
 }
 
+
+export interface VerbalPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "verbal";
+  prompt: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  skill: "vocabulary" | "antonym" | "analogy" | "relationship" | "comprehension";
+}
+
 export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   family: "working-memory";
   sequence: Shape[];
@@ -56,7 +66,7 @@ export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answe
   answer: Shape[];
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle;
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -262,6 +272,62 @@ export function makeWorkingMemoryPuzzle(difficulty: Difficulty, seed = Date.now(
     family: "working-memory", difficulty, sequence,
     choices: shuffle(options, random), answer: sequence,
     explanation: "Recall the symbols in their original order. The correct sequence contains " + sequence.length + " symbols."
+  };
+}
+
+
+/** Creates age-appropriate verbal reasoning items with a single unambiguous keyed answer. */
+export function makeVerbalPuzzle(difficulty: Difficulty, seed = Date.now()): VerbalPuzzle {
+  const random = seededRandom(seed);
+  const banks: Record<Difficulty, Array<Omit<VerbalPuzzle, "id" | "family" | "difficulty" | "choices" | "explanation"> & { wrong: string[]; explanation: string }>> = {
+    1: [
+      { skill: "vocabulary", prompt: "Choose the word closest in meaning to “brief”.", question: "Which word is closest in meaning?", answer: "Short", wrong: ["Heavy", "Bright", "Quiet"], explanation: "Brief means lasting only a short time or using few words." },
+      { skill: "antonym", prompt: "Choose the opposite of “ancient”.", question: "Which word means the opposite?", answer: "Modern", wrong: ["Historic", "Old", "Traditional"], explanation: "Ancient means very old; modern means relating to the present." },
+      { skill: "analogy", prompt: "Bird is to nest as bee is to ____.", question: "Complete the relationship.", answer: "Hive", wrong: ["Web", "Burrow", "Stable"], explanation: "A nest is a bird's home; a hive is a bee's home." },
+      { skill: "relationship", prompt: "Which item does not belong with the others?", question: "Select the odd one out.", answer: "Carrot", wrong: ["Mango", "Orange", "Banana"], explanation: "Carrot is a vegetable; the others are fruits." },
+      { skill: "comprehension", prompt: "Ada left home with an umbrella. It began to rain before she reached the bus stop.", question: "Why was the umbrella useful?", answer: "It helped protect her from the rain.", wrong: ["It made the bus arrive.", "It stopped the rain.", "It showed her the way."], explanation: "The passage says it rained, so the umbrella helped keep Ada dry." }
+    ],
+    2: [
+      { skill: "vocabulary", prompt: "Choose the closest meaning of “reluctant”.", question: "What does reluctant mean?", answer: "Unwilling", wrong: ["Excited", "Careless", "Certain"], explanation: "Reluctant describes someone who is hesitant or unwilling." },
+      { skill: "antonym", prompt: "Choose the opposite of “expand”.", question: "Which word is the best opposite?", answer: "Shrink", wrong: ["Increase", "Extend", "Enlarge"], explanation: "To expand is to grow; to shrink is to become smaller." },
+      { skill: "analogy", prompt: "Author is to book as composer is to ____.", question: "Complete the relationship.", answer: "Music", wrong: ["Brush", "Building", "Medicine"], explanation: "An author creates a book; a composer creates music." },
+      { skill: "relationship", prompt: "Which pair has the same relationship as “doctor : hospital”?", question: "Choose the best matching pair.", answer: "Teacher : school", wrong: ["Pilot : runway", "Chef : menu", "Driver : ticket"], explanation: "Both pairs connect a professional with a common workplace." },
+      { skill: "comprehension", prompt: "The library extended its opening hours during exam week. More students visited in the evenings than usual.", question: "What is the most reasonable conclusion?", answer: "The longer hours gave students more time to study there.", wrong: ["The library stopped opening in the morning.", "Every student visited the library.", "The exams were cancelled."], explanation: "The passage links extended hours with more evening visits; it does not prove every student attended." }
+    ],
+    3: [
+      { skill: "vocabulary", prompt: "Choose the closest meaning of “meticulous”.", question: "Which description best matches the word?", answer: "Very careful about details", wrong: ["Quick to become angry", "Unwilling to cooperate", "Easily distracted"], explanation: "Meticulous means showing great attention to detail." },
+      { skill: "antonym", prompt: "Choose the opposite of “scarce”.", question: "Which word is the best antonym?", answer: "Abundant", wrong: ["Limited", "Rare", "Insufficient"], explanation: "Scarce means in short supply; abundant means plentiful." },
+      { skill: "analogy", prompt: "Thermometer is to temperature as compass is to ____.", question: "Complete the relationship.", answer: "Direction", wrong: ["Distance", "Weight", "Speed"], explanation: "A thermometer measures temperature; a compass indicates direction." },
+      { skill: "relationship", prompt: "Which pair follows the relationship “instrument : measurement”?", question: "Select the matching pair.", answer: "Scale : weight", wrong: ["Clock : calendar", "Map : journey", "Window : sunlight"], explanation: "A scale is an instrument used to measure weight." },
+      { skill: "comprehension", prompt: "A town planted trees along its busiest road. The project report noted lower afternoon surface temperatures beneath the new tree cover, but it did not measure air quality.", question: "Which conclusion is supported by the report?", answer: "The shaded road surfaces were cooler in the afternoon.", wrong: ["The town's air pollution decreased.", "Every road in town became cooler.", "The trees caused more traffic."], explanation: "Only lower surface temperatures under the tree cover were measured; air quality was not measured." }
+    ],
+    4: [
+      { skill: "vocabulary", prompt: "In the sentence “The evidence was inconclusive”, what does “inconclusive” mean?", question: "Choose the best interpretation.", answer: "It did not establish a definite result.", wrong: ["It proved the claim beyond doubt.", "It was deliberately hidden.", "It was unrelated to the investigation."], explanation: "Inconclusive evidence does not lead to a definite conclusion." },
+      { skill: "antonym", prompt: "Choose the opposite of “mitigate”.", question: "Which word is the best antonym?", answer: "Aggravate", wrong: ["Relieve", "Reduce", "Ease"], explanation: "Mitigate means make less severe; aggravate means make worse." },
+      { skill: "analogy", prompt: "Blueprint is to building as outline is to ____.", question: "Complete the relationship.", answer: "Essay", wrong: ["Library", "Dictionary", "Printer"], explanation: "A blueprint guides construction; an outline guides the writing of an essay." },
+      { skill: "relationship", prompt: "Which pair has the same logical relationship as “premise : conclusion”?", question: "Choose the closest match.", answer: "Evidence : inference", wrong: ["Question : punctuation", "Chapter : alphabet", "Tool : colour"], explanation: "A conclusion is drawn from premises, just as an inference is drawn from evidence." },
+      { skill: "comprehension", prompt: "A researcher found that students who slept longer tended to recall more words the next morning. The study observed a relationship but did not assign sleep schedules.", question: "What can be concluded most carefully?", answer: "Longer sleep was associated with better recall in this study.", wrong: ["Longer sleep was proven to cause better recall.", "Every student who slept longer recalled every word.", "Sleep duration had no relationship with recall."], explanation: "An observational association does not by itself establish causation." }
+    ],
+    5: [
+      { skill: "vocabulary", prompt: "In “Her account was candid, even when the truth was uncomfortable”, what does “candid” mean?", question: "Choose the most precise meaning.", answer: "Frank and truthful", wrong: ["Carefully rehearsed", "Vague and indirect", "Overly formal"], explanation: "Candid means open, honest and direct." },
+      { skill: "antonym", prompt: "Choose the opposite of “ephemeral”.", question: "Which word is the strongest antonym?", answer: "Enduring", wrong: ["Temporary", "Brief", "Fleeting"], explanation: "Ephemeral means short-lived; enduring means lasting." },
+      { skill: "analogy", prompt: "Catalyst is to reaction as stimulus is to ____.", question: "Complete the closest relationship.", answer: "Response", wrong: ["Obstacle", "Measurement", "Description"], explanation: "A catalyst helps initiate or accelerate a reaction; a stimulus elicits a response." },
+      { skill: "relationship", prompt: "Which pair best matches “theory : explanatory framework”?", question: "Select the pair with the same relationship.", answer: "Hypothesis : testable proposition", wrong: ["Observation : final proof", "Data : personal preference", "Experiment : guaranteed result"], explanation: "A theory is an explanatory framework; a hypothesis is a proposition that can be tested." },
+      { skill: "comprehension", prompt: "A city introduced a cycle lane on one route. Counts showed more cyclists using that route afterward, while counts on nearby streets remained similar. The report did not track whether former car users switched to cycling.", question: "Which statement is best supported?", answer: "Cyclist use increased on the route with the new lane.", wrong: ["The lane reduced total citywide car journeys.", "Nearby streets became safer for cyclists.", "All additional cyclists were former car users."], explanation: "The counts support increased cycling on that route, but do not identify where the cyclists came from or prove wider effects." }
+    ]
+  };
+  const pool = banks[difficulty];
+  const item = pool[Math.floor(random() * pool.length)];
+  return {
+    id: `verbal-${difficulty}-${seed >>> 0}`,
+    family: "verbal",
+    difficulty,
+    skill: item.skill,
+    prompt: item.prompt,
+    question: item.question,
+    choices: shuffle([item.answer, ...item.wrong], random),
+    answer: item.answer,
+    explanation: item.explanation
   };
 }
 
