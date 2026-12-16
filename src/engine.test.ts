@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   makeMatrixPuzzle,
+  makeNumericalPuzzle,
   makeSequencePuzzle,
   makeSpatialPuzzle,
   makeWorkingMemoryPuzzle,
@@ -85,5 +86,31 @@ describe("working memory generator", () => {
   });
   it("is deterministic for a fixed seed", () => {
     expect(makeWorkingMemoryPuzzle(4, 4421)).toEqual(makeWorkingMemoryPuzzle(4, 4421));
+  });
+});
+
+describe("numerical reasoning generator", () => {
+  it("creates five visible terms and four unique numeric choices including the answer", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      const puzzle = makeNumericalPuzzle(difficulty, difficulty * 731);
+      expect(puzzle.sequence).toHaveLength(5);
+      expect(puzzle.choices).toHaveLength(4);
+      expect(new Set(puzzle.choices).size).toBe(4);
+      expect(puzzle.choices).toContain(puzzle.answer);
+      expect(puzzle.sequence.every((value) => Number.isFinite(value))).toBe(true);
+    }
+  });
+
+  it("is deterministic for a fixed seed", () => {
+    expect(makeNumericalPuzzle(5, 8312)).toEqual(makeNumericalPuzzle(5, 8312));
+  });
+
+  it("uses a consistent arithmetic or geometric progression below level five", () => {
+    for (const difficulty of [1, 2, 3, 4] as const) {
+      const puzzle = makeNumericalPuzzle(difficulty, 1200 + difficulty);
+      const differences = puzzle.sequence.slice(1).map((value, index) => value - puzzle.sequence[index]);
+      const ratios = puzzle.sequence.slice(1).map((value, index) => value / puzzle.sequence[index]);
+      expect(differences.every((value) => value === differences[0]) || ratios.every((value) => value === ratios[0])).toBe(true);
+    }
   });
 });
