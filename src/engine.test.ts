@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   makeMatrixPuzzle,
   makeSequencePuzzle,
+  makeSpatialPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -56,5 +57,17 @@ describe("adaptive difficulty", () => {
   it("does not exceed difficulty boundaries", () => {
     expect(nextAdaptiveDifficulty(5, [true, true, true])).toBe(5);
     expect(nextAdaptiveDifficulty(1, [false, false])).toBe(1);
+  });
+});
+
+describe("spatial reasoning generator", () => {
+  it("creates a deterministic rotation item with a valid target choice", () => {
+    const first = makeSpatialPuzzle(3, 4567);
+    expect(first).toEqual(makeSpatialPuzzle(3, 4567));
+    expect([90, 180, 270]).toContain(first.rotation);
+    expect(first.choices).toHaveLength(4);
+    expect(new Set(first.choices).size).toBe(4);
+    expect(first.choices).toContain(first.target);
+    expect(first.optionRotations[first.target]).toBe(first.rotation);
   });
 });
