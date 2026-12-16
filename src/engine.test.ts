@@ -3,6 +3,7 @@ import {
   makeMatrixPuzzle,
   makeSequencePuzzle,
   makeSpatialPuzzle,
+  makeWorkingMemoryPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -69,5 +70,20 @@ describe("spatial reasoning generator", () => {
     expect(new Set(first.choices).size).toBe(4);
     expect(first.choices).toContain(first.rotation);
     expect(first.answer).toBe(first.rotation);
+  });
+});
+
+describe("working memory generator", () => {
+  it("creates four unique recall options including the exact answer", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      const puzzle = makeWorkingMemoryPuzzle(difficulty, difficulty * 917);
+      expect(puzzle.sequence.length).toBe(3 + difficulty);
+      expect(puzzle.choices).toHaveLength(4);
+      expect(new Set(puzzle.choices.map((option) => option.join("|"))).size).toBe(4);
+      expect(puzzle.choices.some((option) => option.join("|") === puzzle.answer.join("|"))).toBe(true);
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeWorkingMemoryPuzzle(4, 4421)).toEqual(makeWorkingMemoryPuzzle(4, 4421));
   });
 });
