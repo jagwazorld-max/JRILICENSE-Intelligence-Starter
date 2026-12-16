@@ -6,6 +6,7 @@ import {
   makeSequencePuzzle,
   makeSpatialPuzzle,
   makeWorkingMemoryPuzzle,
+  makeVerbalPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -144,5 +145,29 @@ describe("deductive reasoning generator", () => {
   it("produces a valid transitive syllogism conclusion at level one", () => {
     const puzzle = makeDeductivePuzzle(1, 1);
     expect(puzzle.answer).toMatch(/^Every .+ is a .+\.$/);
+  });
+});
+
+
+describe("verbal intelligence generator", () => {
+  it("creates four distinct options with exactly one keyed answer at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const puzzle = makeVerbalPuzzle(difficulty, seed * 137);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.prompt.length).toBeGreaterThan(10);
+        expect(puzzle.question.length).toBeGreaterThan(5);
+        expect(puzzle.explanation.length).toBeGreaterThan(10);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeVerbalPuzzle(4, 7821)).toEqual(makeVerbalPuzzle(4, 7821));
+  });
+  it("covers all five verbal skill types across the item bank", () => {
+    const skills = new Set(Array.from({ length: 100 }, (_, seed) => makeVerbalPuzzle(3, seed + 1).skill));
+    expect(skills).toEqual(new Set(["vocabulary", "antonym", "analogy", "relationship", "comprehension"]));
   });
 });
