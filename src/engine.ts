@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical";
 
 interface BasePuzzle {
   id: string;
@@ -32,6 +32,14 @@ export interface MatrixPuzzle extends BasePuzzle {
   rule: string;
 }
 
+export interface NumericalPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "numerical";
+  sequence: number[];
+  choices: number[];
+  answer: number;
+  rule: string;
+}
+
 export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   family: "working-memory";
   sequence: Shape[];
@@ -39,7 +47,7 @@ export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answe
   answer: Shape[];
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle;
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -147,6 +155,61 @@ export function makeSpatialPuzzle(difficulty: Difficulty, seed = Date.now()): Sp
     explanation: "Rotate the reference triangle " + rotation + " degrees clockwise. The correct orientation is " + rotation + " degrees."
   };
 }
+
+/** Generates number patterns with arithmetic, geometric, and alternating rules. */
+export function makeNumericalPuzzle(difficulty: Difficulty, seed = Date.now()): NumericalPuzzle {
+  const random = seededRandom(seed);
+  const start = 3 + Math.floor(random() * 9);
+  let sequence: number[] = [];
+  let answer = 0;
+  let rule = "";
+
+  if (difficulty <= 2) {
+    const step = difficulty === 1 ? 2 + Math.floor(random() * 3) : 4 + Math.floor(random() * 5);
+    sequence = Array.from({ length: 5 }, (_, index) => start + index * step);
+    answer = start + 5 * step;
+    rule = "Add the same number at every step.";
+  } else if (difficulty <= 4) {
+    const factor = difficulty === 3 ? 2 : 3;
+    const base = 2 + Math.floor(random() * 4);
+    sequence = Array.from({ length: 5 }, (_, index) => base * factor ** index);
+    answer = base * factor ** 5;
+    rule = `Multiply by ${factor} at every step.`;
+  } else {
+    const add = 2 + Math.floor(random() * 3);
+    const multiply = 2;
+    let value = start;
+    sequence = [value];
+    for (let index = 0; index < 4; index += 1) {
+      value = index % 2 === 0 ? value + add : value * multiply;
+      sequence.push(value);
+    }
+    answer = sequence[4] % 2 === 0 ? sequence[4] + add : sequence[4] * multiply;
+    // The next operation alternates after the four visible transitions.
+    answer = sequence[4] + add;
+    rule = `Alternate adding ${add}, then multiplying by 2.`;
+  }
+
+  const candidates = new Set<number>([answer]);
+  const offsets = shuffle([-5, -3, -2, -1, 1, 2, 3, 5, 7, 10], random);
+  for (const offset of offsets) {
+    if (candidates.size >= 4) break;
+    const candidate = answer + offset * Math.max(1, difficulty);
+    if (candidate >= 0) candidates.add(candidate);
+  }
+  while (candidates.size < 4) candidates.add(answer + candidates.size + 11);
+  return {
+    id: `numerical-${difficulty}-${seed >>> 0}`,
+    family: "numerical",
+    difficulty,
+    sequence,
+    choices: shuffle([...candidates], random),
+    answer,
+    rule,
+    explanation: `${rule} The next number is ${answer}.`
+  };
+}
+
 /** Builds a recall task with four distinct symbol sequences. */
 export function makeWorkingMemoryPuzzle(difficulty: Difficulty, seed = Date.now()): WorkingMemoryPuzzle {
   const random = seededRandom(seed);
