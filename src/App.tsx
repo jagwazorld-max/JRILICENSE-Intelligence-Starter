@@ -251,7 +251,7 @@ export default function App() {
             )}
             {puzzle.family !== "working-memory" && <div className="answer-label">SELECT YOUR ANSWER</div>}
             {puzzle.family === "working-memory" && !showMemoryStimulus && <div className="answer-label">REBUILD THE SEQUENCE</div>}
-            {puzzle.family !== "working-memory" || !showMemoryStimulus ? <div className="choices-grid">
+            {puzzle.family !== "working-memory" || !showMemoryStimulus ? <div className={family === "working-memory" ? "choices-grid memory-choices-grid" : "choices-grid"}>
               {puzzle.family === "working-memory" ? (
                 puzzle.choices.map((option, optionIndex) => {
                   const key = option.join("|");
