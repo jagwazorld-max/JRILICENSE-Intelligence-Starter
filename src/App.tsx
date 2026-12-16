@@ -1,0 +1,209 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Brain, Check, Clock3, RotateCcw, Sparkles, Target, Zap } from "lucide-react";
+import {
+  calculateSummary,
+  makeSequencePuzzle,
+  nextAdaptiveDifficulty,
+  type Difficulty,
+  type Puzzle,
+  type ResponseRecord,
+  type Shape,
+  type TestMode
+} from "./engine";
+
+const QUESTION_COUNT = 10;
+
+function ShapeArt({ shape, muted = false }: { shape: Shape; muted?: boolean }) {
+  const common = {
+    fill: muted ? "#66738f" : "url(#shapeFill)",
+    stroke: muted ? "#8592ad" : "#a9baff",
+    strokeWidth: 2.5,
+    strokeLinejoin: "round" as const
+  };
+
+  return (
+    <svg viewBox="0 0 100 100" className="shape-art" role="img" aria-label={shape}>
+      <defs>
+        <linearGradient id="shapeFill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#b8c7ff" />
+          <stop offset="100%" stopColor="#7488ef" />
+        </linearGradient>
+      </defs>
+      {shape === "circle" && <circle cx="50" cy="50" r="29" {...common} />}
+      {shape === "triangle" && <polygon points="50,17 83,78 17,78" {...common} />}
+      {shape === "square" && <rect x="22" y="22" width="56" height="56" rx="5" {...common} />}
+      {shape === "diamond" && <polygon points="50,13 86,50 50,87 14,50" {...common} />}
+      {shape === "hexagon" && <polygon points="31,17 69,17 88,50 69,83 31,83 12,50" {...common} />}
+    </svg>
+  );
+}
+
+function makePuzzle(difficulty: Difficulty, index: number): Puzzle {
+  return makeSequencePuzzle(difficulty, Date.now() + index * 7919 + Math.floor(Math.random() * 100000));
+}
+
+export default function App() {
+  const [mode, setMode] = useState<TestMode>("adaptive");
+  const [screen, setScreen] = useState<"home" | "test" | "results">("home");
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [difficulty, setDifficulty] = useState<Difficulty>(1);
+  const [puzzle, setPuzzle] = useState<Puzzle>(() => makePuzzle(1, 0));
+  const [selected, setSelected] = useState<Shape | null>(null);
+  const [records, setRecords] = useState<ResponseRecord[]>([]);
+  const [startedAt, setStartedAt] = useState(0);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (screen !== "test") return;
+    const timer = window.setInterval(() => setSeconds(Math.floor((Date.now() - startedAt) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [screen, startedAt, questionIndex]);
+
+  const summary = useMemo(() => calculateSummary(records), [records]);
+  const progress = screen === "results" ? 100 : (questionIndex / QUESTION_COUNT) * 100;
+
+  function startTest(selectedMode: TestMode) {
+    setMode(selectedMode);
+    setScreen("test");
+    setQuestionIndex(0);
+    setDifficulty(1);
+    setRecords([]);
+    setSelected(null);
+    setPuzzle(makePuzzle(1, 0));
+    setStartedAt(Date.now());
+    setSeconds(0);
+  }
+
+  function submitAnswer() {
+    if (!selected) return;
+    const elapsedMs = Math.max(0, Date.now() - startedAt - seconds * 1000);
+    const correct = selected === puzzle.answer;
+    const nextRecords = [...records, { correct, elapsedMs, difficulty: puzzle.difficulty }];
+    setRecords(nextRecords);
+
+    if (questionIndex + 1 >= QUESTION_COUNT) {
+      setScreen("results");
+      return;
+    }
+
+    const nextDifficulty = mode === "adaptive"
+      ? nextAdaptiveDifficulty(difficulty, nextRecords.map((record) => record.correct))
+      : (Math.min(5, Math.floor((questionIndex + 1) / 2) + 1) as Difficulty);
+
+    setDifficulty(nextDifficulty);
+    setQuestionIndex((value) => value + 1);
+    setPuzzle(makePuzzle(nextDifficulty, questionIndex + 1));
+    setSelected(null);
+    setStartedAt(Date.now());
+    setSeconds(0);
+  }
+
+  function restart() {
+    setScreen("home");
+    setSelected(null);
+    setRecords([]);
+  }
+
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#" onClick={(event) => { event.preventDefault(); restart(); }}>
+          <span className="brand-mark"><Brain size={21} /></span>
+          <span>JRILICENSE <b>INTELLIGENCE</b></span>
+        </a>
+        <div className="topbar-right"><span className="status-dot" /> COGNITIVE LAB <span className="version">BETA 0.1</span></div>
+      </header>
+
+      {screen === "home" && (
+        <section className="hero-layout">
+          <div className="hero-copy">
+            <div className="eyebrow"><Sparkles size={14} /> THINK BEYOND THE OBVIOUS</div>
+            <h1>Discover how<br /><span>your mind</span> finds patterns.</h1>
+            <p className="hero-description">Explore visual sequences, recognise hidden relationships and solve unfamiliar challenges. Start with a short pattern-recognition assessment.</p>
+            <div className="feature-row">
+              <div><Target size={17} /><span>10 questions</span></div>
+              <div><Clock3 size={17} /><span>About 4 minutes</span></div>
+              <div><Zap size={17} /><span>Adaptive option</span></div>
+            </div>
+            <div className="mode-panel">
+              <div className="mode-heading">CHOOSE YOUR TEST MODE</div>
+              <button className="mode-card" onClick={() => startTest("adaptive")}>
+                <span className="mode-icon purple"><Zap size={19} /></span>
+                <span className="mode-text"><b>Adaptive challenge</b><small>Difficulty responds to your recent answers.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("fixed")}>
+                <span className="mode-icon blue"><Target size={19} /></span>
+                <span className="mode-text"><b>Fixed progression</b><small>Everyone follows the same difficulty ladder.</small></span>
+                <ArrowRight size={19} />
+              </button>
+            </div>
+            <p className="privacy-note">No account required for this prototype. Your session stays in this browser.</p>
+          </div>
+          <div className="hero-visual">
+            <div className="visual-glow" />
+            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
+            <div className="floating-tag tag-top"><span className="tag-dot" /> PATTERN DETECTED</div>
+            <div className="visual-card">
+              <div className="visual-card-top"><span>SEQUENCE STUDY</span><span>01 / 05</span></div>
+              <div className="visual-sequence">
+                {(["circle", "triangle", "square", "diamond"] as Shape[]).map((shape, index) => (
+                  <div className="mini-shape" key={shape}><ShapeArt shape={shape} />{index < 3 && <span className="sequence-arrow">→</span>}</div>
+                ))}
+                <div className="mini-shape missing"><span>?</span></div>
+              </div>
+              <div className="visual-rule"><span className="rule-line" /> FIND THE NEXT FORM</div>
+            </div>
+            <div className="floating-tag tag-bottom"><span className="sparkle-dot">✦</span> REASONING IN MOTION</div>
+            <div className="visual-caption">Every pattern has a story.<br /><b>Can you discover its rule?</b></div>
+          </div>
+        </section>
+      )}
+
+      {screen === "test" && (
+        <section className="test-layout">
+          <div className="test-header">
+            <div><div className="eyebrow">PATTERN RECOGNITION / ROUND 01</div><h2>Find what comes next.</h2></div>
+            <div className="test-meta"><span><Clock3 size={15} /> {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</span><span>LEVEL {difficulty}</span></div>
+          </div>
+          <div className="progress-wrap"><div className="progress-label"><span>QUESTION {questionIndex + 1} OF {QUESTION_COUNT}</span><span>{Math.round(progress)}% COMPLETE</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div></div>
+          <div className="question-card">
+            <div className="question-instruction">Study the sequence carefully, then select the shape that should appear next.</div>
+            <div className="sequence-board">
+              {puzzle.sequence.map((shape, index) => <div className="sequence-cell" key={index}><ShapeArt shape={shape} /><span className="cell-index">0{index + 1}</span></div>)}
+              <div className="sequence-cell missing-cell"><span className="question-mark">?</span><span className="cell-index">NEXT</span></div>
+            </div>
+            <div className="answer-label">SELECT YOUR ANSWER</div>
+            <div className="choices-grid">
+              {puzzle.choices.map((shape) => (
+                <button key={shape} className={`choice-button ${selected === shape ? "selected" : ""}`} onClick={() => setSelected(shape)} aria-pressed={selected === shape}>
+                  <ShapeArt shape={shape} />
+                  <span>{shape}</span>
+                  {selected === shape && <Check className="choice-check" size={16} />}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="test-footer"><button className="text-button" onClick={restart}>Exit assessment</button><button className="primary-button" disabled={!selected} onClick={submitAnswer}> {questionIndex + 1 === QUESTION_COUNT ? "View results" : "Confirm answer"} <ArrowRight size={17} /></button></div>
+          <p className="test-disclaimer">Take your time. Accuracy matters more than speed.</p>
+        </section>
+      )}
+
+      {screen === "results" && (
+        <section className="results-layout">
+          <div className="eyebrow"><Sparkles size={14} /> ASSESSMENT COMPLETE</div>
+          <h2>Your pattern session,<br /><span>decoded.</span></h2>
+          <div className="results-card">
+            <div className="score-block"><span className="score-label">ANSWER ACCURACY</span><strong>{summary.accuracy}<small>%</small></strong><span className="score-sub">{summary.correct} correct out of {summary.total}</span></div>
+            <div className="result-stats"><div><span>AVERAGE RESPONSE</span><b>{summary.averageTimeSeconds}s</b></div><div><span>QUESTIONS</span><b>{summary.total}</b></div><div><span>TEST MODE</span><b>{mode === "adaptive" ? "Adaptive" : "Fixed"}</b></div></div>
+          </div>
+          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
+          <div className="result-actions"><button className="primary-button" onClick={() => startTest(mode)}><RotateCcw size={17} /> Try another session</button><button className="secondary-button" onClick={restart}>Back to overview</button></div>
+          <p className="result-disclaimer">This result reflects performance on this short prototype task only. It is not an IQ score, diagnosis or measure of a person's overall intelligence.</p>
+        </section>
+      )}
+
+      <footer className="footer"><span>© {new Date().getFullYear()} JRILICENSE INTELLIGENCE</span><span>BUILT TO EXPLORE HUMAN REASONING</span></footer>
+    </main>
+  );
+}
