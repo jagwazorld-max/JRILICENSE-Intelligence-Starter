@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive";
 
 interface BasePuzzle {
   id: string;
@@ -116,13 +116,26 @@ export interface CreativePuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   explanation: string;
 }
 
-export type Puzzle = CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface MetacognitivePuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "metacognitive";
+  taskType: "self-monitoring" | "strategy-selection" | "error-detection" | "confidence-calibration" | "learning-adaptation";
+  brief: string;
+  prompt: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+export type Puzzle = MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
   elapsedMs: number;
   difficulty: Difficulty;
   family: PuzzleFamily;
+  /** Optional self-rated confidence band: 1=25%, 2=50%, 3=75%, 4=100%. */
+  confidenceLevel?: 1 | 2 | 3 | 4;
 }
 
 const SHAPES: Shape[] = ["circle", "triangle", "square", "diamond", "hexagon"];
@@ -815,6 +828,118 @@ export function makeVerbalPuzzle(difficulty: Difficulty, seed = Date.now()): Ver
   };
 }
 
+
+/** Structured practice in monitoring, planning, checking and adapting thought. */
+export function makeMetacognitivePuzzle(difficulty: Difficulty, seed = Date.now()): MetacognitivePuzzle {
+  const random = seededRandom(seed);
+  type Item = Omit<MetacognitivePuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
+  const banks: Record<Difficulty, Item[]> = {
+    1: [
+      {
+        taskType: "self-monitoring",
+        brief: "A learner sees the number pattern 2, 4, 8, 16 and writes 32 as the next term.",
+        prompt: "Before submitting, what is the most useful self-check?",
+        answer: "Check whether multiplying each term by 2 explains every step.",
+        distractors: ["Change the answer because it was the first idea.", "Choose a different number without checking the pattern.", "Assume the answer is correct because it looks familiar."],
+        explanation: "A self-check tests the proposed rule against every visible transition, not just the final answer."
+      },
+      {
+        taskType: "self-monitoring",
+        brief: "You have solved a short word problem and obtained an answer of 240, but the question asks for a quantity shared equally among 6 groups.",
+        prompt: "Which check is most useful before you finish?",
+        answer: "Multiply 240 by 6 and see whether that total matches the original quantity.",
+        distractors: ["Rewrite the answer more neatly without checking it.", "Assume division questions always have answers below 100.", "Remove a digit because 240 looks large."],
+        explanation: "Reversing an equal-sharing operation checks whether the result reconstructs the stated total."
+      }
+    ],
+    2: [
+      {
+        taskType: "strategy-selection",
+        brief: "You need to calculate 19 × 21 without a calculator.",
+        prompt: "Which strategy is likely to make the calculation simpler?",
+        answer: "Use (20 − 1)(20 + 1) = 20² − 1².",
+        distractors: ["Add 19 and 21, then multiply the sum by 10.", "Estimate a random value and use it as the exact answer.", "Write 19 twenty-one times and add the results."],
+        explanation: "The numbers are equally spaced around 20, so the difference-of-squares identity gives 400 − 1 = 399."
+      },
+      {
+        taskType: "strategy-selection",
+        brief: "A long article contains five sections, and you need to locate its explanation of a specific term.",
+        prompt: "Which first strategy best balances speed and accuracy?",
+        answer: "Scan headings and the document search for the term, then read the matching section in context.",
+        distractors: ["Read every sentence repeatedly from the beginning.", "Read only the final sentence and guess.", "Ignore the headings and select a paragraph at random."],
+        explanation: "Headings and targeted search narrow the location; reading the surrounding section checks the term's meaning in context."
+      }
+    ],
+    3: [
+      {
+        taskType: "error-detection",
+        brief: "A learner solves 3(x + 2) = 18 as follows: Step 1: 3x + 2 = 18. Step 2: 3x = 16. Step 3: x = 16/3.",
+        prompt: "Where does the first mathematical error occur?",
+        answer: "Step 1: the 3 must multiply both x and 2, giving 3x + 6.",
+        distractors: ["Step 2: subtracting 2 from 18 is invalid.", "Step 3: dividing both sides by 3 is invalid.", "There is no error; every step is correct."],
+        explanation: "The distributive property applies to both terms inside the parentheses. Later steps follow from the incorrect first line."
+      },
+      {
+        taskType: "error-detection",
+        brief: "A learner evaluates 5 + 2 × 3 as (5 + 2) × 3 = 21.",
+        prompt: "Which rule was applied incorrectly?",
+        answer: "Multiplication should be performed before addition, so the value is 5 + 6 = 11.",
+        distractors: ["Addition must always be performed before multiplication.", "The expression cannot be evaluated without parentheses.", "The multiplication sign means subtraction."],
+        explanation: "The standard order of operations places multiplication before addition unless parentheses specify otherwise."
+      }
+    ],
+    4: [
+      {
+        taskType: "confidence-calibration",
+        brief: "You have selected an answer after checking the evidence. Some questions in this session may be deliberately challenging.",
+        prompt: "Before submitting, rate how confident you are that your selected answer is correct. Your rating will be compared with your actual result across the session.",
+        answer: "Confidence is recorded separately from correctness.",
+        distractors: ["Confidence is treated as proof that the answer is correct.", "A high confidence rating automatically increases the score.", "A low confidence rating automatically makes the answer incorrect."],
+        explanation: "Confidence and correctness are different signals. Calibration looks at how closely confidence ratings align with observed accuracy over repeated answers."
+      },
+      {
+        taskType: "confidence-calibration",
+        brief: "Imagine you answered 10 comparable questions and marked 8 of them as highly likely to be correct. You later discover that 5 of those 8 answers were correct.",
+        prompt: "What would be the most useful reflection?",
+        answer: "My confidence in that high-confidence group was greater than its observed accuracy.",
+        distractors: ["High confidence guarantees correctness on future questions.", "The three incorrect answers should be removed from the record.", "One small group proves my general ability on every subject."],
+        explanation: "In this small sample, 5 of 8 high-confidence answers were correct, so the confidence estimate exceeded the observed result."
+      }
+    ],
+    5: [
+      {
+        taskType: "learning-adaptation",
+        brief: "After rereading a chapter several times, you still struggle to recall its main ideas without looking. You have another short study session available.",
+        prompt: "Which adjustment is most likely to help you test and improve recall?",
+        answer: "Close the book, retrieve the main ideas from memory, check gaps, and revisit them after a spaced interval.",
+        distractors: ["Reread the same pages again without testing recall.", "Highlight every sentence and avoid practice questions.", "Stop studying the topic because one attempt was difficult."],
+        explanation: "Retrieval practice reveals what is remembered, feedback identifies gaps, and spaced review gives another opportunity to strengthen recall."
+      },
+      {
+        taskType: "learning-adaptation",
+        brief: "You repeatedly make mistakes on multi-step tasks because you lose track of intermediate results.",
+        prompt: "Which learning adjustment directly addresses the pattern you observed?",
+        answer: "Write each intermediate step, check it before continuing, and review recurring error points.",
+        distractors: ["Work faster and avoid writing anything down.", "Repeat the same method without examining the errors.", "Change to an unrelated topic after every mistake."],
+        explanation: "The adjustment responds to the observed source of mistakes by making intermediate reasoning visible and checkable."
+      }
+    ]
+  };
+  const pool = banks[difficulty];
+  const item = pool[Math.floor(random() * pool.length)];
+  return {
+    id: "metacognitive-" + difficulty + "-" + (seed >>> 0),
+    family: "metacognitive",
+    difficulty,
+    taskType: item.taskType,
+    brief: item.brief,
+    prompt: item.prompt,
+    choices: shuffle([item.answer, ...item.distractors], random),
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
+
 export function nextAdaptiveDifficulty(
   current: Difficulty,
   recentResults: boolean[]
@@ -829,6 +954,19 @@ export function nextAdaptiveDifficulty(
     return Math.max(1, current - 1) as Difficulty;
   }
   return current;
+}
+
+
+/** Mean squared error between confidence bands and observed correctness. Lower is better. */
+export function calculateConfidenceBrierScore(records: ResponseRecord[]): number | null {
+  const rated = records.filter((record) => record.confidenceLevel !== undefined);
+  if (!rated.length) return null;
+  const squaredErrors = rated.map((record) => {
+    const confidence = (record.confidenceLevel as number) / 4;
+    const outcome = record.correct ? 1 : 0;
+    return (confidence - outcome) ** 2;
+  });
+  return squaredErrors.reduce((sum, error) => sum + error, 0) / squaredErrors.length;
 }
 
 export function calculateSummary(records: ResponseRecord[]) {
