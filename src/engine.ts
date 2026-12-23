@@ -285,7 +285,7 @@ export function makeProcessingSpeedPuzzle(difficulty: Difficulty, seed = Date.no
     rule = same ? "Every symbol matches in the same position." : "At least one position contains a different symbol.";
   } else if (taskType === "symbol-count") {
     const target = symbols[Math.floor(random() * 4)];
-    stimulus = Array.from({ length: 12 + difficulty * 2 }, () => symbols[Math.floor(random() * 5)]);
+    stimulus = Array.from({ length: 12 + difficulty * 2 }, () => { const alternatives = symbols.filter((symbol) => symbol !== target); return alternatives[Math.floor(random() * alternatives.length)]; });
     const count = 2 + Math.floor(random() * 5);
     const positions = new Set<number>();
     while (positions.size < count) positions.add(Math.floor(random() * stimulus.length));
