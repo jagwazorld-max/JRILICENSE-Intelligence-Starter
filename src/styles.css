@@ -193,3 +193,11 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 .science-scenario{margin:17px 0 18px;padding:17px 19px;border:1px solid rgba(151,164,205,.14);border-radius:12px;background:rgba(10,15,28,.35);font-size:14px;line-height:1.8;color:#aab9da}
 .science-question{font-size:clamp(16px,2.3vw,20px);line-height:1.65;color:#e3e9ff;font-weight:650}
 @media(max-width:650px){.science-panel{margin:22px auto 26px;padding:17px 12px}.science-scenario{font-size:13px;padding:14px;line-height:1.75}.science-question{font-size:15px}}
+
+
+/* Decision intelligence scenarios */
+.decision-panel{max-width:740px;margin:28px auto 30px;padding:clamp(20px,4vw,32px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78))}
+.decision-task-label{display:inline-flex;padding:6px 9px;border:1px solid rgba(158,175,255,.25);border-radius:6px;color:#aebaff;background:rgba(112,130,230,.08);font:9px "DM Mono",monospace;letter-spacing:1.2px}
+.decision-scenario{margin:17px 0 18px;padding:17px 19px;border:1px solid rgba(151,164,205,.14);border-radius:12px;background:rgba(10,15,28,.35);font-size:14px;line-height:1.8;color:#aab9da}
+.decision-question{font-size:clamp(16px,2.3vw,20px);line-height:1.65;color:#e3e9ff;font-weight:650}
+@media(max-width:650px){.decision-panel{margin:22px auto 26px;padding:17px 12px}.decision-scenario{font-size:13px;padding:14px;line-height:1.75}.decision-question{font-size:15px}}
