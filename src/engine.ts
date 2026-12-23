@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive" | "scientific-research";
 
 interface BasePuzzle {
   id: string;
@@ -127,7 +127,18 @@ export interface MetacognitivePuzzle extends Omit<BasePuzzle, "choices" | "answe
   explanation: string;
 }
 
-export type Puzzle = MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface ScientificResearchPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "scientific-research";
+  taskType: "scientific-reasoning" | "hypothesis-formation" | "experimental-design" | "statistical-interpretation" | "evidence-evaluation";
+  scenario: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+export type Puzzle = ScientificResearchPuzzle | MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -830,6 +841,117 @@ export function makeVerbalPuzzle(difficulty: Difficulty, seed = Date.now()): Ver
 
 
 /** Structured practice in monitoring, planning, checking and adapting thought. */
+
+/** Evidence-based scientific and research reasoning practice. */
+export function makeScientificResearchPuzzle(difficulty: Difficulty, seed = Date.now()): ScientificResearchPuzzle {
+  const random = seededRandom(seed);
+  type Item = Omit<ScientificResearchPuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
+  const banks: Record<Difficulty, Item[]> = {
+    1: [
+      {
+        taskType: "scientific-reasoning",
+        scenario: "A class observes that a metal spoon left in hot tea becomes warm. They record the spoon's temperature before and after placing it in the cup.",
+        question: "Which statement is a direct observation rather than an explanation?",
+        answer: "The spoon's measured temperature increased.",
+        distractors: ["The spoon became warm because metal conducts heat.", "The tea transferred energy through every possible route.", "All materials would heat at exactly the same rate."],
+        explanation: "The temperature change is what was measured. Heat conduction is an explanation for the observation."
+      },
+      {
+        taskType: "scientific-reasoning",
+        scenario: "A researcher counts 18 birds at a feeder on Monday and 25 on Tuesday. No other measurements have yet been collected.",
+        question: "Which conclusion is most directly supported by these observations?",
+        answer: "More birds were counted at the feeder on Tuesday than on Monday.",
+        distractors: ["The bird population permanently increased.", "The weather caused the higher count.", "Every bird in the area visited the feeder on Tuesday."],
+        explanation: "The counts support a difference between those two observations, not a long-term trend or its cause."
+      }
+    ],
+    2: [
+      {
+        taskType: "hypothesis-formation",
+        scenario: "A student wonders whether the amount of light affects the growth of the same type of bean plant.",
+        question: "Which is the clearest testable hypothesis?",
+        answer: "If bean plants receive more hours of light each day, then their average height after four weeks will be greater, when other conditions are kept similar.",
+        distractors: ["Light is good and plants probably like it.", "All plants grow well in every condition.", "The tallest plant will always be the healthiest."],
+        explanation: "A useful hypothesis predicts a measurable outcome and identifies the conditions being compared."
+      },
+      {
+        taskType: "hypothesis-formation",
+        scenario: "A team wants to investigate whether a short revision quiz improves students' recall of a lesson.",
+        question: "Which hypothesis could be tested with collected data?",
+        answer: "Students who complete a short retrieval quiz will score higher on a later recall test than comparable students who do not.",
+        distractors: ["Quizzes are always the best way to learn.", "Students enjoy every quiz equally.", "Revision is an interesting topic."],
+        explanation: "The proposed statement predicts a measurable difference between groups on a later recall test."
+      }
+    ],
+    3: [
+      {
+        taskType: "experimental-design",
+        scenario: "A class tests whether a new fertiliser changes plant growth. They use the same plant species, equal-sized pots and the same watering schedule.",
+        question: "Which design choice would best help isolate the fertiliser's effect?",
+        answer: "Randomly assign similar plants to fertiliser and no-fertiliser groups, keeping other conditions alike.",
+        distractors: ["Give the fertiliser group larger pots and more water.", "Use only the tallest plants in the fertiliser group.", "Place every fertilised plant in sunlight and every other plant in shade."],
+        explanation: "A comparison group and random allocation reduce alternative explanations for any observed growth difference."
+      },
+      {
+        taskType: "experimental-design",
+        scenario: "A researcher compares two ways of teaching a vocabulary list and wants to know which method leads to better recall.",
+        question: "Which procedure creates the fairest comparison?",
+        answer: "Use comparable learners, the same study time and the same recall test, changing only the teaching method.",
+        distractors: ["Give one group twice as much study time and a different test.", "Let learners choose whichever group they prefer, then ignore those differences.", "Test one group immediately and the other a week later."],
+        explanation: "Keeping relevant conditions consistent makes the teaching method the main planned difference between groups."
+      }
+    ],
+    4: [
+      {
+        taskType: "statistical-interpretation",
+        scenario: "A survey of 40 volunteers finds that 30 prefer online lessons. The volunteers were recruited from a technology club.",
+        question: "What is the most careful interpretation?",
+        answer: "In this volunteer sample, 30 of 40 preferred online lessons; the result may not represent all students.",
+        distractors: ["Exactly 75% of all students prefer online lessons.", "The survey proves online lessons cause better learning.", "The 10 people who preferred another format must be incorrect."],
+        explanation: "The sample proportion is 75%, but volunteer recruitment from one club can limit how widely the finding generalises."
+      },
+      {
+        taskType: "statistical-interpretation",
+        scenario: "A study finds that people who carry umbrellas are more likely to wear raincoats. The study is observational and does not assign umbrella use.",
+        question: "Which conclusion is best supported?",
+        answer: "Umbrella use and raincoat use are associated, but the observation does not show that one causes the other.",
+        distractors: ["Carrying an umbrella causes people to wear raincoats.", "Raincoats cause rainfall.", "The association proves that every umbrella carrier wears a raincoat."],
+        explanation: "An observed association can arise because both behaviours relate to rainy weather; association alone does not establish causation."
+      }
+    ],
+    5: [
+      {
+        taskType: "evidence-evaluation",
+        scenario: "A product report claims a study proves a new learning app works. The report describes 12 volunteers, gives no comparison group and is funded by the app's maker.",
+        question: "What is the most responsible next step before accepting the claim?",
+        answer: "Examine the full methods and results, look for suitable comparison studies and seek independent replication.",
+        distractors: ["Accept the claim because the report uses the word 'proves'.", "Reject every result only because the study is small.", "Assume the app works for everyone because some volunteers improved."],
+        explanation: "Small samples, missing comparisons and possible conflicts of interest warrant scrutiny, transparent methods and independent evidence."
+      },
+      {
+        taskType: "evidence-evaluation",
+        scenario: "Two studies report different effects for the same intervention. One uses a small, self-selected sample; the other uses a larger, preregistered sample with a comparison group.",
+        question: "Which approach best evaluates the disagreement?",
+        answer: "Compare methods, sample selection, uncertainty and outcome measures before weighing the findings.",
+        distractors: ["Choose whichever result matches your prior opinion.", "Average the two headline percentages without checking their methods.", "Assume the larger study is automatically flawless and needs no review."],
+        explanation: "Evidence quality depends on design, measurement and uncertainty as well as sample size; neither result should be accepted uncritically."
+      }
+    ]
+  };
+  const item = banks[difficulty][Math.floor(random() * banks[difficulty].length)];
+  return {
+    id: "scientific-research-" + difficulty + "-" + (seed >>> 0),
+    family: "scientific-research",
+    difficulty,
+    taskType: item.taskType,
+    scenario: item.scenario,
+    question: item.question,
+    choices: shuffle([item.answer, ...item.distractors], random),
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
+
 export function makeMetacognitivePuzzle(difficulty: Difficulty, seed = Date.now()): MetacognitivePuzzle {
   const random = seededRandom(seed);
   type Item = Omit<MetacognitivePuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
