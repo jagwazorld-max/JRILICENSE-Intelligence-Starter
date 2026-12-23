@@ -150,3 +150,10 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 .attention-stimulus .attention-divider{width:100%;height:1px;min-width:100%;font-size:0;background:rgba(151,164,205,.24);margin:3px 0}
 .attention-grid-hint{text-align:center;margin-top:13px;font:9px "DM Mono",monospace;letter-spacing:1px;color:#8796c4}
 @media(max-width:650px){.attention-panel{padding:17px 10px}.attention-stimulus{gap:7px;padding:16px 7px;font-size:25px}.attention-stimulus span{min-width:20px}.attention-stimulus.divided{row-gap:11px}}
+
+/* Social and emotional reasoning scenarios */
+.social-panel{max-width:740px;margin:28px auto 30px;padding:clamp(20px,4vw,32px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78))}
+.social-task-label{color:#aebaff;font:9px "DM Mono",monospace;letter-spacing:1.3px}
+.social-scenario{margin:17px 0 21px;padding:clamp(17px,3vw,24px);border:1px solid rgba(151,164,205,.14);border-radius:12px;background:rgba(10,15,28,.35);font-size:clamp(15px,2.2vw,18px);line-height:1.8;color:#e3e9ff}
+.social-question{padding-top:18px;border-top:1px solid rgba(151,164,205,.17);font-size:14px;line-height:1.65;color:#b8c5e6;font-weight:600}
+@media(max-width:650px){.social-panel{margin:22px auto 26px;padding:17px 12px}.social-scenario{font-size:14px;line-height:1.75;padding:15px}.social-question{font-size:13px}}
