@@ -11,6 +11,7 @@ import {
   makeProcessingSpeedPuzzle,
   makeAttentionPuzzle,
   makeSocialEmotionalPuzzle,
+  makeCreativePuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -263,6 +264,30 @@ describe("social and emotional reasoning generator", () => {
   });
   it("covers all five scenario skills across difficulty levels", () => {
     const skills = new Set([1, 2, 3, 4, 5].map(level => makeSocialEmotionalPuzzle(level as 1|2|3|4|5, 12).taskType));
+    expect(skills.size).toBe(5);
+  });
+});
+
+
+describe("creative intelligence generator", () => {
+  it("creates four unique choices including the best constraint-fitting answer at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const puzzle = makeCreativePuzzle(difficulty, seed * 3571);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.brief.length).toBeGreaterThan(20);
+        expect(puzzle.prompt.length).toBeGreaterThan(20);
+        expect(puzzle.explanation.length).toBeGreaterThan(30);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeCreativePuzzle(4, 7821)).toEqual(makeCreativePuzzle(4, 7821));
+  });
+  it("covers all five creative reasoning skills across difficulty levels", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeCreativePuzzle(level as 1|2|3|4|5, 37).taskType));
     expect(skills.size).toBe(5);
   });
 });
