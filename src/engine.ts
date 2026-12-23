@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional";
 
 interface BasePuzzle {
   id: string;
@@ -93,7 +93,18 @@ export interface AttentionPuzzle extends Omit<BasePuzzle, "choices" | "answer"> 
   answer: string;
   rule: string;
 }
-\nexport type Puzzle = AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+
+export interface SocialEmotionalPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "social-emotional";
+  taskType: "emotion-recognition" | "perspective-taking" | "social-reasoning" | "conflict-resolution" | "social-cues";
+  scenario: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+\nexport type Puzzle = SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -333,6 +344,74 @@ export function makeProcessingSpeedPuzzle(difficulty: Difficulty, seed = Date.no
   };
 }
 
+
+
+/** Scenario-based social and emotional reasoning practice; not a personality or diagnostic test. */
+export function makeSocialEmotionalPuzzle(difficulty: Difficulty, seed = Date.now()): SocialEmotionalPuzzle {
+  const random = seededRandom(seed);
+  const items: Array<{
+    taskType: SocialEmotionalPuzzle["taskType"];
+    scenario: string;
+    question: string;
+    answer: string;
+    distractors: string[];
+    explanation: string;
+  }> = [
+    {
+      taskType: "emotion-recognition",
+      scenario: "During a group project, Sam says, “I’m disappointed. I spent a long time preparing, but my work was not included.” Sam speaks calmly and explains what happened.",
+      question: "Which emotion does Sam explicitly describe?",
+      answer: "Disappointment",
+      distractors: ["Excitement", "Relief", "Amusement"],
+      explanation: "Sam directly names disappointment and links it to an unmet expectation."
+    },
+    {
+      taskType: "perspective-taking",
+      scenario: "A teammate has not replied to a planning message. Later, you learn they were caring for a family member and had limited time to use their phone.",
+      question: "Which response best shows perspective-taking?",
+      answer: "Ask how they are doing and agree on a realistic way to catch up.",
+      distractors: ["Assume they do not care about the project.", "Tell the whole group they are unreliable.", "Remove their name from the project without speaking to them."],
+      explanation: "Perspective-taking considers information about another person's circumstances before judging their actions."
+    },
+    {
+      taskType: "social-reasoning",
+      scenario: "In a meeting, two people begin speaking at the same time. One pauses, listens, and then invites the other person to finish before adding their point.",
+      question: "What social skill is most clearly demonstrated?",
+      answer: "Taking turns and showing active listening.",
+      distractors: ["Avoiding all disagreement.", "Trying to control the discussion.", "Changing the subject to end the conversation."],
+      explanation: "Allowing the other person to finish supports turn-taking and attentive communication."
+    },
+    {
+      taskType: "conflict-resolution",
+      scenario: "Two classmates disagree about how to divide tasks. Both feel the workload is unfair, and the deadline is approaching.",
+      question: "What is the most constructive next step?",
+      answer: "Hear both concerns and agree on a clear, balanced task division.",
+      distractors: ["Let the disagreement continue until someone gives up.", "Assign all remaining work to one person.", "Ignore the deadline and stop communicating."],
+      explanation: "A fair discussion of needs followed by a specific agreement addresses the problem collaboratively."
+    },
+    {
+      taskType: "social-cues",
+      scenario: "You explain an idea. Your listener looks puzzled and asks, “Could you show me an example?” They remain engaged and continue asking questions.",
+      question: "What is the most reasonable interpretation of this cue?",
+      answer: "They may need a clearer explanation or a concrete example.",
+      distractors: ["They are definitely insulting your idea.", "They have understood everything already.", "They want you to stop speaking immediately."],
+      explanation: "A request for an example is evidence that more explanation may help; it does not establish a hostile intention."
+    }
+  ];
+  const item = items[difficulty - 1];
+  const choices = shuffle([item.answer, ...item.distractors], random);
+  return {
+    id: `social-emotional-${difficulty}-${seed >>> 0}`,
+    family: "social-emotional",
+    difficulty,
+    taskType: item.taskType,
+    scenario: item.scenario,
+    question: item.question,
+    choices,
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
 
 /** Creates attention tasks covering selective, sustained, divided and controlled visual attention. */
 export function makeAttentionPuzzle(difficulty: Difficulty, seed = Date.now()): AttentionPuzzle {
