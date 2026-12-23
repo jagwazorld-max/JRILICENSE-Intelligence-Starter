@@ -140,3 +140,13 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 /* Processing-speed visual search */
 .speed-panel{max-width:740px;margin:28px auto 30px;padding:clamp(18px,4vw,30px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78))}
 .speed-task-label{color:#aebaff;font:9px "DM Mono",monospace;letter-spacing:1.3px}.speed-prompt{margin:16px 0 24px;text-align:center;font-size:clamp(16px,2.5vw,21px);line-height:1.55;color:#e3e9ff;font-weight:600}.speed-stimulus{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2vw,17px);flex-wrap:wrap;min-height:100px;padding:20px 12px;border:1px solid rgba(151,164,205,.15);border-radius:12px;background:rgba(10,15,28,.35);font-size:clamp(25px,5vw,39px);letter-spacing:2px;color:#c5d0ff}.speed-stimulus span{min-width:25px;text-align:center}.speed-stimulus .speed-separator{color:#7180a1;font-size:24px}@media(max-width:650px){.speed-panel{padding:17px 12px}.speed-stimulus{gap:8px;padding:16px 7px}}
+
+/* Attention intelligence */
+.attention-panel{max-width:760px;margin:28px auto 30px;padding:clamp(18px,4vw,30px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78))}
+.attention-task-label{color:#aebaff;font:9px "DM Mono",monospace;letter-spacing:1.3px}
+.attention-prompt{margin:16px 0 24px;text-align:center;font-size:clamp(16px,2.5vw,21px);line-height:1.55;color:#e3e9ff;font-weight:600}
+.attention-stimulus{display:flex;justify-content:center;align-items:center;gap:clamp(7px,1.7vw,15px);flex-wrap:wrap;min-height:105px;padding:20px 12px;border:1px solid rgba(151,164,205,.15);border-radius:12px;background:rgba(10,15,28,.35);font-size:clamp(24px,4.5vw,36px);letter-spacing:1px;color:#c5d0ff}
+.attention-stimulus span{min-width:24px;text-align:center}
+.attention-stimulus .attention-divider{width:100%;height:1px;min-width:100%;font-size:0;background:rgba(151,164,205,.24);margin:3px 0}
+.attention-grid-hint{text-align:center;margin-top:13px;font:9px "DM Mono",monospace;letter-spacing:1px;color:#8796c4}
+@media(max-width:650px){.attention-panel{padding:17px 10px}.attention-stimulus{gap:7px;padding:16px 7px;font-size:25px}.attention-stimulus span{min-width:20px}.attention-stimulus.divided{row-gap:11px}}
