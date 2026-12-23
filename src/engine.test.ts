@@ -8,7 +8,8 @@ import {
   makeWorkingMemoryPuzzle,
   makeVerbalPuzzle,
   makeAbstractPuzzle,
-  makeProcessingSpeedPuzzle,\n  makeAttentionPuzzle,
+  makeProcessingSpeedPuzzle,
+  makeAttentionPuzzle,\n  makeSocialEmotionalPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -241,5 +242,26 @@ describe("attention intelligence generator", () => {
       expect(Number(puzzle.answer)).toBeGreaterThanOrEqual(1);
       expect(Number(puzzle.answer)).toBeLessThanOrEqual(25);
     }
+  });
+});
+
+describe("social and emotional reasoning generator", () => {
+  it("creates four unique choices including the supported answer at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      const puzzle = makeSocialEmotionalPuzzle(difficulty, 3100 + difficulty);
+      expect(puzzle.choices).toHaveLength(4);
+      expect(new Set(puzzle.choices).size).toBe(4);
+      expect(puzzle.choices).toContain(puzzle.answer);
+      expect(puzzle.scenario.length).toBeGreaterThan(40);
+      expect(puzzle.question.length).toBeGreaterThan(10);
+      expect(puzzle.explanation.length).toBeGreaterThan(20);
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeSocialEmotionalPuzzle(3, 8412)).toEqual(makeSocialEmotionalPuzzle(3, 8412));
+  });
+  it("covers all five scenario skills across difficulty levels", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeSocialEmotionalPuzzle(level as 1|2|3|4|5, 12).taskType));
+    expect(skills.size).toBe(5);
   });
 });
