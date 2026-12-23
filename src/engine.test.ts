@@ -13,6 +13,7 @@ import {
   makeSocialEmotionalPuzzle,
   makeCreativePuzzle,
   makeMetacognitivePuzzle,
+  makeScientificResearchPuzzle,
   calculateConfidenceBrierScore,
   nextAdaptiveDifficulty
 } from "./engine";
@@ -341,5 +342,29 @@ describe("confidence calibration helper", () => {
     expect(score).not.toBeNull();
     expect(score as number).toBeGreaterThanOrEqual(0);
     expect(score as number).toBeLessThanOrEqual(1);
+  });
+});
+
+
+describe("scientific and research intelligence generator", () => {
+  it("creates four unique choices including the evidence-supported answer at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 25; seed += 1) {
+        const puzzle = makeScientificResearchPuzzle(difficulty, seed * 5003);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.scenario.length).toBeGreaterThan(35);
+        expect(puzzle.question.length).toBeGreaterThan(20);
+        expect(puzzle.explanation.length).toBeGreaterThan(30);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeScientificResearchPuzzle(5, 8217)).toEqual(makeScientificResearchPuzzle(5, 8217));
+  });
+  it("covers all five scientific and research skills across difficulty levels", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeScientificResearchPuzzle(level as 1|2|3|4|5, 81).taskType));
+    expect(skills.size).toBe(5);
   });
 });
