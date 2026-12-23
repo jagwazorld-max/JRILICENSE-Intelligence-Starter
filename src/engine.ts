@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative";
 
 interface BasePuzzle {
   id: string;
@@ -105,7 +105,18 @@ export interface SocialEmotionalPuzzle extends Omit<BasePuzzle, "choices" | "ans
   explanation: string;
 }
 
-export type Puzzle = SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface CreativePuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "creative";
+  taskType: "divergent-thinking" | "flexible-thinking" | "originality" | "constraint-design" | "conceptual-association";
+  brief: string;
+  prompt: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+export type Puzzle = CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -346,6 +357,154 @@ export function makeProcessingSpeedPuzzle(difficulty: Difficulty, seed = Date.no
 }
 
 
+
+
+/**
+ * Scenario-based creative-reasoning practice. Items reward ideas that meet
+ * explicit constraints; multiple-choice results are not a complete measure
+ * of a person's open-ended creative ability.
+ */
+export function makeCreativePuzzle(difficulty: Difficulty, seed = Date.now()): CreativePuzzle {
+  const random = seededRandom(seed);
+  type CreativeItem = Omit<CreativePuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
+  const banks: Record<Difficulty, CreativeItem[]> = {
+    1: [
+      {
+        taskType: "divergent-thinking",
+        brief: "A clean cardboard tube is left over after a craft activity.",
+        prompt: "Which set gives the widest variety of practical, clearly different uses for the tube?",
+        answer: "A cable organiser, a seedling starter, and a drawer divider.",
+        distractors: [
+          "A cable organiser, a shorter cable organiser, and a decorated cable organiser.",
+          "A seedling pot, a flower pot, and a small planter.",
+          "A tube to paint, a tube to stare at, and a tube to throw away."
+        ],
+        explanation: "The strongest set combines distinct, feasible uses rather than repeating one use or listing impractical actions."
+      },
+      {
+        taskType: "divergent-thinking",
+        brief: "A sturdy empty glass jar is available for a simple home project.",
+        prompt: "Which set explores the broadest range of useful purposes?",
+        answer: "A desk-supply holder, a small plant container, and a dry-food storage jar.",
+        distractors: [
+          "A pencil jar, a pen jar, and a marker jar.",
+          "A jar painted blue, a jar painted green, and a jar painted yellow.",
+          "A container for water, a container for juice, and a container for other drinks."
+        ],
+        explanation: "These ideas use the same object in different practical contexts: organising, growing and storing."
+      }
+    ],
+    2: [
+      {
+        taskType: "flexible-thinking",
+        brief: "You planned to guide visitors to an outdoor event with chalk arrows. Rain starts, and marking the pavement is no longer possible.",
+        prompt: "Which adjustment keeps visitors moving safely without relying on pavement markings?",
+        answer: "Use hand-held reusable direction boards and place helpers at the key turns.",
+        distractors: [
+          "Keep drawing the chalk arrows and hope the rain stops.",
+          "Remove all directions and ask visitors to find the venue themselves.",
+          "Move the event immediately without informing the visitors."
+        ],
+        explanation: "The plan changes its method while preserving the original goal: clear, safe wayfinding."
+      },
+      {
+        taskType: "flexible-thinking",
+        brief: "Your group planned to brainstorm by writing ideas on a wall, but the room rules do not allow marks or sticky notes on the walls.",
+        prompt: "Which change preserves the group's ability to collect and organise ideas?",
+        answer: "Use separate sheets on tables, then group the sheets by theme.",
+        distractors: [
+          "Stop collecting ideas because the wall is unavailable.",
+          "Write directly on the wall in smaller letters.",
+          "Ask one person to remember every idea without recording anything."
+        ],
+        explanation: "Moving the activity to table sheets changes the method but keeps ideas visible and easy to organise."
+      }
+    ],
+    3: [
+      {
+        taskType: "originality",
+        brief: "A club needs a removable table sign. You have one folded card and a length of string. You cannot use tape, glue or a permanent fixture.",
+        prompt: "Which idea is both distinctive and workable under these conditions?",
+        answer: "Fold the card into a standing tent sign and use a loose string loop as a removable table-edge tether.",
+        distractors: [
+          "Glue the card permanently to the table.",
+          "Write the club name on the floor and leave the card unused.",
+          "Tie the card tightly around a fixed object that cannot move with the table."
+        ],
+        explanation: "The answer combines two available materials in a reversible design that remains easy to reposition."
+      },
+      {
+        taskType: "originality",
+        brief: "A reading group wants a bookmark that can also mark the exact paragraph where a reader paused. Only one strip of paper is available.",
+        prompt: "Which solution adds a useful extra function without needing another material?",
+        answer: "Fold one end into a small page-edge clip and leave a narrow pointer extending toward the paragraph.",
+        distractors: [
+          "Use the strip only as a flat bookmark at the top of the book.",
+          "Tear the strip into pieces and discard the smallest pieces.",
+          "Write a long note on the strip but do not attach it to the page."
+        ],
+        explanation: "The folded clip holds the page while the pointer adds a second, specific locating function."
+      }
+    ],
+    4: [
+      {
+        taskType: "constraint-design",
+        brief: "You must make a small stand for a paper menu using exactly one sheet of paper. No cutting, tape, glue or extra objects are allowed.",
+        prompt: "Which design best satisfies every constraint and can support the menu upright?",
+        answer: "Fold the sheet into a broad triangular support with a small front lip for the menu.",
+        distractors: [
+          "Roll the sheet into a loose tube and balance the menu against it.",
+          "Lay the sheet flat and place the menu on top.",
+          "Crumple the sheet into a ball and rest the menu on the highest point."
+        ],
+        explanation: "A folded triangular support creates a stable base, while the front lip helps prevent the menu from sliding."
+      },
+      {
+        taskType: "constraint-design",
+        brief: "A lightweight paper model must stand on its own. You may fold one sheet only; you may not tear it, cut it or attach anything.",
+        prompt: "Which approach best meets the requirements?",
+        answer: "Use repeated folds to create a wide, self-supporting base and a balanced upright centre.",
+        distractors: [
+          "Hold the model upright by hand whenever someone looks at it.",
+          "Flatten the entire sheet so it has no supporting structure.",
+          "Ask for tape and attach the sheet to the wall."
+        ],
+        explanation: "The folds create structure from the permitted material and allow the model to stand without external support."
+      }
+    ],
+    5: [
+      {
+        taskType: "conceptual-association",
+        brief: "Consider the words: compass, recipe, and map.",
+        prompt: "Which idea connects all three most directly?",
+        answer: "Directions",
+        distractors: ["Temperature", "Decoration", "Weight"],
+        explanation: "A compass helps indicate direction, while recipes and maps can both provide directions to follow."
+      },
+      {
+        taskType: "conceptual-association",
+        brief: "Consider the words: key, password, and door.",
+        prompt: "Which concept links all three in a practical sense?",
+        answer: "Access",
+        distractors: ["Colour", "Distance", "Season"],
+        explanation: "A key or password can provide access, and a door is something that may be opened to gain access."
+      }
+    ]
+  };
+  const bank = banks[difficulty];
+  const item = bank[Math.floor(random() * bank.length)];
+  return {
+    id: "creative-" + difficulty + "-" + (seed >>> 0),
+    family: "creative",
+    difficulty,
+    taskType: item.taskType,
+    brief: item.brief,
+    prompt: item.prompt,
+    choices: shuffle([item.answer, ...item.distractors], random),
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
 
 /** Scenario-based social and emotional reasoning practice; not a personality or diagnostic test. */
 export function makeSocialEmotionalPuzzle(difficulty: Difficulty, seed = Date.now()): SocialEmotionalPuzzle {
