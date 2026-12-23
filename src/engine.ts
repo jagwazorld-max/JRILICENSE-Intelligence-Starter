@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract";
 
 interface BasePuzzle {
   id: string;
@@ -50,6 +50,12 @@ export interface DeductivePuzzle extends Omit<BasePuzzle, "choices" | "answer"> 
 }
 
 
+
+export interface AbstractPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+ family: "abstract"; prompt: string; sequence: string[]; choices: string[]; answer: string; rule: string;
+ patternType: "shape-cycle" | "quantity" | "alternation" | "step-cycle" | "dual-rule";
+}
+
 export interface VerbalPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   family: "verbal";
   prompt: string;
@@ -66,7 +72,7 @@ export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answe
   answer: Shape[];
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle;
+export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -277,6 +283,35 @@ export function makeWorkingMemoryPuzzle(difficulty: Difficulty, seed = Date.now(
 
 
 /** Creates age-appropriate verbal reasoning items with a single unambiguous keyed answer. */
+/** Creates non-verbal abstract pattern items with explicit transformation rules. */
+export function makeAbstractPuzzle(difficulty: Difficulty, seed = Date.now()): AbstractPuzzle {
+ const random = seededRandom(seed);
+ const templates: Record<Difficulty, Array<{prompt:string;sequence:string[];answer:string;wrong:string[];rule:string;patternType:AbstractPuzzle["patternType"]}>> = {
+  1: [
+   {prompt:"Study the sequence. Which symbol comes next?",sequence:["●","▲","■"],answer:"◆",wrong:["●","▲","⬟"],rule:"The symbols move through a repeating cycle: circle, triangle, square, diamond, then repeat.",patternType:"shape-cycle"},
+   {prompt:"Find the next tile in the growing pattern.",sequence:["●","●●"],answer:"●●●",wrong:["●","●●●●","▲▲▲"],rule:"One identical symbol is added at each step.",patternType:"quantity"}
+  ],
+  2: [
+   {prompt:"The same two-symbol pattern repeats. What comes next?",sequence:["●","▲","●","▲"],answer:"●",wrong:["■","◆","▲"],rule:"The sequence alternates between a circle and a triangle.",patternType:"alternation"},
+   {prompt:"Continue the shape cycle.",sequence:["▲","■","◆","⬟"],answer:"●",wrong:["▲","■","◆"],rule:"Move one position forward through the five-symbol cycle; after the pentagon-like symbol, the cycle returns to a circle.",patternType:"shape-cycle"}
+  ],
+  3: [
+   {prompt:"A symbol is added at every step. Which tile completes the sequence?",sequence:["●","●●","●●●","●●●●"],answer:"●●●●●",wrong:["●●●","●●●●●●","▲▲▲▲▲"],rule:"The quantity increases by exactly one while the symbol stays the same.",patternType:"quantity"},
+   {prompt:"Identify the repeating pair pattern.",sequence:["●▲","■◆","●▲","■◆"],answer:"●▲",wrong:["●■","◆▲","■◆"],rule:"Two different pairs alternate: circle-triangle, then square-diamond.",patternType:"alternation"}
+  ],
+  4: [
+   {prompt:"The sequence skips one position each time in the symbol cycle. What follows?",sequence:["●","■","⬟","▲"],answer:"◆",wrong:["●","■","⬟"],rule:"Advance two positions through the cycle circle, triangle, square, diamond, pentagon, then wrap around.",patternType:"step-cycle"},
+   {prompt:"Both the quantity and fill alternate. Choose the next tile.",sequence:["●","○○","●●●","○○○○"],answer:"●●●●●",wrong:["○○○○○","●●●●","○○○○○○"],rule:"The number of symbols increases by one each time, while filled and outline symbols alternate.",patternType:"dual-rule"}
+  ],
+  5: [
+   {prompt:"Track the two rules operating together. Which tile comes next?",sequence:["●▲","▲■","■◆","◆⬟"],answer:"⬟●",wrong:["●▲","⬟◆","◆●"],rule:"Each pair moves one step forward through the cycle; the second symbol becomes the first symbol in the next pair.",patternType:"dual-rule"},
+   {prompt:"The sequence alternates fill and increases the count. What is the next tile?",sequence:["●","○○","●●●","○○○○","●●●●●"],answer:"○○○○○○",wrong:["●●●●●●","○○○○○","●●●●"],rule:"The count rises by one at each step and the fill alternates filled and outline.",patternType:"dual-rule"}
+  ]
+ };
+ const item=templates[difficulty][Math.floor(random()*templates[difficulty].length)];
+ return {id:"abstract-"+difficulty+"-"+(seed>>>0),family:"abstract",difficulty,prompt:item.prompt,sequence:item.sequence,choices:shuffle([item.answer,...item.wrong],random),answer:item.answer,rule:item.rule,patternType:item.patternType,explanation:item.rule+" The next tile is "+item.answer+"."};
+}
+
 export function makeVerbalPuzzle(difficulty: Difficulty, seed = Date.now()): VerbalPuzzle {
   const random = seededRandom(seed);
   const banks: Record<Difficulty, Array<Omit<VerbalPuzzle, "id" | "family" | "difficulty" | "choices" | "explanation"> & { wrong: string[]; explanation: string }>> = {
