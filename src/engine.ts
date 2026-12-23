@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed";
 
 interface BasePuzzle {
   id: string;
@@ -72,7 +72,18 @@ export interface WorkingMemoryPuzzle extends Omit<BasePuzzle, "choices" | "answe
   answer: Shape[];
 }
 
-export type Puzzle = SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface ProcessingSpeedPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "processing-speed";
+  taskType: "target-scan" | "same-different" | "symbol-count" | "odd-one-out" | "rapid-match";
+  prompt: string;
+  stimulus: string[];
+  choices: string[];
+  answer: string;
+  rule: string;
+}
+
+export type Puzzle = ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -233,6 +244,84 @@ export function makeNumericalPuzzle(difficulty: Difficulty, seed = Date.now()): 
   };
 }
 
+
+
+/** Generates quick visual-search and comparison tasks for processing-speed practice. */
+export function makeProcessingSpeedPuzzle(difficulty: Difficulty, seed = Date.now()): ProcessingSpeedPuzzle {
+  const random = seededRandom(seed);
+  const symbols = ["●", "▲", "■", "◆", "⬟", "✚"];
+  const taskType: ProcessingSpeedPuzzle["taskType"] =
+    difficulty === 1 ? "target-scan" :
+    difficulty === 2 ? "same-different" :
+    difficulty === 3 ? "symbol-count" :
+    difficulty === 4 ? "odd-one-out" : "rapid-match";
+  let prompt = "";
+  let stimulus: string[] = [];
+  let answer = "";
+  let wrong: string[] = [];
+  let rule = "";
+
+  if (taskType === "target-scan") {
+    const target = symbols[Math.floor(random() * 4)];
+    stimulus = Array.from({ length: 9 }, () => symbols[Math.floor(random() * 4)]);
+    const position = Math.floor(random() * stimulus.length);
+    stimulus[position] = target;
+    answer = "Present";
+    prompt = `Scan the symbol field. Is the target ${target} present?`;
+    wrong = ["Absent", "Cannot tell", "Two targets"];
+    rule = "The target appears in the field. Locate it as quickly and accurately as possible.";
+  } else if (taskType === "same-different") {
+    const left = Array.from({ length: 5 }, () => symbols[Math.floor(random() * 4)]);
+    const right = [...left];
+    const same = random() > 0.5;
+    if (!same) {
+      const index = Math.floor(random() * right.length);
+      right[index] = symbols[(symbols.indexOf(right[index]) + 1) % symbols.length];
+    }
+    stimulus = [...left, "│", ...right];
+    answer = same ? "Same" : "Different";
+    prompt = "Compare the two symbol strings. Are they identical in the same order?";
+    wrong = [same ? "Different" : "Same", "Only the first three match", "Cannot tell"];
+    rule = same ? "Every symbol matches in the same position." : "At least one position contains a different symbol.";
+  } else if (taskType === "symbol-count") {
+    const target = symbols[Math.floor(random() * 4)];
+    stimulus = Array.from({ length: 12 + difficulty * 2 }, () => symbols[Math.floor(random() * 5)]);
+    const count = 2 + Math.floor(random() * 5);
+    const positions = new Set<number>();
+    while (positions.size < count) positions.add(Math.floor(random() * stimulus.length));
+    for (const position of positions) stimulus[position] = target;
+    answer = String(count);
+    prompt = `Count how many times ${target} appears in the field.`;
+    wrong = [String(Math.max(0, count - 1)), String(count + 1), String(count + 2)];
+    rule = `The target symbol appears ${count} times.`;
+  } else if (taskType === "odd-one-out") {
+    const common = symbols[Math.floor(random() * 4)];
+    const odd = symbols[4 + Math.floor(random() * 2)];
+    stimulus = Array.from({ length: 8 }, () => common);
+    const index = Math.floor(random() * stimulus.length);
+    stimulus[index] = odd;
+    answer = String(index + 1);
+    prompt = "One symbol differs from all the others. Select its position, counting from the left.";
+    wrong = Array.from(new Set([String((index + 1) % 8 + 1), String((index + 3) % 8 + 1), String((index + 5) % 8 + 1)]));
+    rule = `Position ${index + 1} contains the only different symbol.`;
+  } else {
+    const target = symbols[Math.floor(random() * 4)];
+    const matches = random() > 0.5;
+    const comparison = matches ? target : symbols[(symbols.indexOf(target) + 1) % symbols.length];
+    stimulus = [target, "→", comparison];
+    answer = matches ? "Match" : "No match";
+    prompt = "Compare the two highlighted symbols. Do they match exactly?";
+    wrong = [matches ? "No match" : "Match", "Mirror match", "Not enough information"];
+    rule = matches ? "Both symbols are identical." : "The symbols are different.";
+  }
+  const choices = shuffle([...new Set([answer, ...wrong])].slice(0, 4), random);
+  while (choices.length < 4) choices.push(`Option ${choices.length + 1}`);
+  return {
+    id: `processing-speed-${difficulty}-${seed >>> 0}`,
+    family: "processing-speed", difficulty, taskType, prompt, stimulus, choices, answer, rule,
+    explanation: `${rule} Correct response: ${answer}.`
+  };
+}
 
 /** Generates short, rule-based deduction questions with one logically necessary answer. */
 export function makeDeductivePuzzle(difficulty: Difficulty, seed = Date.now()): DeductivePuzzle {
