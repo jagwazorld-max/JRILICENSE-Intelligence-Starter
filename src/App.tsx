@@ -56,7 +56,8 @@ function makePuzzle(family: PuzzleFamily, difficulty: Difficulty, index: number)
   if (family === "deductive") return makeDeductivePuzzle(difficulty, seed);
   if (family === "verbal") return makeVerbalPuzzle(difficulty, seed);
   if (family === "abstract") return makeAbstractPuzzle(difficulty, seed);
-  if (family === "processing-speed") return makeProcessingSpeedPuzzle(difficulty, seed);\n  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);
+  if (family === "processing-speed") return makeProcessingSpeedPuzzle(difficulty, seed);
+  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);
   return makeSequencePuzzle(difficulty, seed);
 }
 
