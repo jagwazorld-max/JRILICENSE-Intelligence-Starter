@@ -10,7 +10,8 @@ import {
   makeWorkingMemoryPuzzle,
   makeVerbalPuzzle,
   makeAbstractPuzzle,
-  makeProcessingSpeedPuzzle,\n  makeAttentionPuzzle,
+  makeProcessingSpeedPuzzle,
+  makeAttentionPuzzle,\n  makeSocialEmotionalPuzzle,
   nextAdaptiveDifficulty,
   type Difficulty,
   type Puzzle,
@@ -57,7 +58,7 @@ function makePuzzle(family: PuzzleFamily, difficulty: Difficulty, index: number)
   if (family === "verbal") return makeVerbalPuzzle(difficulty, seed);
   if (family === "abstract") return makeAbstractPuzzle(difficulty, seed);
   if (family === "processing-speed") return makeProcessingSpeedPuzzle(difficulty, seed);
-  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);
+  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);\n  if (family === "social-emotional") return makeSocialEmotionalPuzzle(difficulty, seed);
   return makeSequencePuzzle(difficulty, seed);
 }
 
@@ -267,6 +268,17 @@ export default function App() {
                 <span className="mode-text"><b>Fixed · Attention intelligence</b><small>Explore selective, sustained and divided attention.</small></span>
                 <ArrowRight size={19} />
               </button>
+
+              <button className="mode-card" onClick={() => startTest("adaptive", "social-emotional")}>
+                <span className="mode-icon purple"><Brain size={19} /></span>
+                <span className="mode-text"><b>Adaptive · Social & emotional reasoning</b><small>Explore emotion cues, perspective and constructive responses.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("fixed", "social-emotional")}>
+                <span className="mode-icon blue"><Target size={19} /></span>
+                <span className="mode-text"><b>Fixed · Social & emotional reasoning</b><small>Work through five practical social scenarios.</small></span>
+                <ArrowRight size={19} />
+              </button>
             <p className="privacy-note">No account required for this prototype. Your session stays in this browser.</p>
           </div>
           <div className="hero-visual">
@@ -292,13 +304,19 @@ export default function App() {
       {screen === "test" && (
         <section className="test-layout">
           <div className="test-header">
-            <div><div className="eyebrow">{family === "matrix" ? "MATRIX REASONING / ROUND 01" : family === "spatial" ? "SPATIAL REASONING / ROUND 01" : family === "working-memory" ? "WORKING MEMORY / ROUND 01" : family === "numerical" ? "NUMERICAL REASONING / ROUND 01" : family === "deductive" ? "DEDUCTIVE REASONING / ROUND 01" : family === "verbal" ? "VERBAL INTELLIGENCE / ROUND 01" : family === "abstract" ? "ABSTRACT INTELLIGENCE / ROUND 01" : family === "processing-speed" ? "PROCESSING SPEED / ROUND 01" : family === "attention" ? "ATTENTION INTELLIGENCE / ROUND 01" : "PATTERN RECOGNITION / ROUND 01"}</div><h2>{family === "matrix" ? "Complete the matrix." : family === "spatial" ? "Rotate it in your mind." : family === "working-memory" ? "Remember the sequence." : family === "numerical" ? "Find the missing number." : family === "deductive" ? "What follows logically?" : family === "verbal" ? "Read between the lines." : family === "abstract" ? "Discover the hidden rule." : family === "processing-speed" ? "See it. Decide. Respond." : family === "attention" ? "Focus on what matters." : "Find what comes next."}</h2></div>
+            <div><div className="eyebrow">{family === "matrix" ? "MATRIX REASONING / ROUND 01" : family === "spatial" ? "SPATIAL REASONING / ROUND 01" : family === "working-memory" ? "WORKING MEMORY / ROUND 01" : family === "numerical" ? "NUMERICAL REASONING / ROUND 01" : family === "deductive" ? "DEDUCTIVE REASONING / ROUND 01" : family === "verbal" ? "VERBAL INTELLIGENCE / ROUND 01" : family === "abstract" ? "ABSTRACT INTELLIGENCE / ROUND 01" : family === "processing-speed" ? "PROCESSING SPEED / ROUND 01" : family === "attention" ? "ATTENTION INTELLIGENCE / ROUND 01" : family === "social-emotional" ? "SOCIAL & EMOTIONAL REASONING / ROUND 01" : "PATTERN RECOGNITION / ROUND 01"}</div><h2>{family === "matrix" ? "Complete the matrix." : family === "spatial" ? "Rotate it in your mind." : family === "working-memory" ? "Remember the sequence." : family === "numerical" ? "Find the missing number." : family === "deductive" ? "What follows logically?" : family === "verbal" ? "Read between the lines." : family === "abstract" ? "Discover the hidden rule." : family === "processing-speed" ? "See it. Decide. Respond." : family === "attention" ? "Focus on what matters." : family === "social-emotional" ? "Understand the situation." : "Find what comes next."}</h2></div>
             <div className="test-meta"><span><Clock3 size={15} /> {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</span><span>LEVEL {difficulty}</span></div>
           </div>
           <div className="progress-wrap"><div className="progress-label"><span>QUESTION {questionIndex + 1} OF {QUESTION_COUNT}</span><span>{Math.round(progress)}% COMPLETE</span></div><div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div></div>
           <div className="question-card">
-            <div className="question-instruction">{family === "matrix" ? "Study how shapes change across each row and column. Which shape completes the grid?" : family === "spatial" ? "Imagine rotating the reference shape by the stated angle. Select the matching silhouette." : family === "working-memory" ? (showMemoryStimulus ? "Memorise these symbols in order. They will disappear shortly." : "Now reproduce the exact symbol sequence from memory.") : family === "numerical" ? "Study the number pattern and work out the rule. Which number comes next?" : family === "deductive" ? "Use only the information given. Choose the conclusion that must follow." : family === "verbal" ? "Read the prompt carefully, then choose the most accurate answer." : family === "abstract" ? "Study how the symbols change, identify the rule and select the next tile." : family === "processing-speed" ? "Work quickly but accurately. Scan the visual field and make the best decision." : family === "attention" ? "Stay focused on the relevant signals. Ignore distractions and follow the visual task carefully." : "Study the sequence carefully, then select the shape that should appear next."}</div>
-            {puzzle.family === "attention" ? (
+            <div className="question-instruction">{family === "matrix" ? "Study how shapes change across each row and column. Which shape completes the grid?" : family === "spatial" ? "Imagine rotating the reference shape by the stated angle. Select the matching silhouette." : family === "working-memory" ? (showMemoryStimulus ? "Memorise these symbols in order. They will disappear shortly." : "Now reproduce the exact symbol sequence from memory.") : family === "numerical" ? "Study the number pattern and work out the rule. Which number comes next?" : family === "deductive" ? "Use only the information given. Choose the conclusion that must follow." : family === "verbal" ? "Read the prompt carefully, then choose the most accurate answer." : family === "abstract" ? "Study how the symbols change, identify the rule and select the next tile." : family === "processing-speed" ? "Work quickly but accurately. Scan the visual field and make the best decision." : family === "attention" ? "Stay focused on the relevant signals. Ignore distractions and follow the visual task carefully." : family === "social-emotional" ? "Consider the information in each scenario. Choose the response best supported by the situation." : "Study the sequence carefully, then select the shape that should appear next."}</div>
+            {puzzle.family === "social-emotional" ? (
+              <div className="social-panel">
+                <div className="social-task-label">{puzzle.taskType.replace("-", " ").toUpperCase()}</div>
+                <div className="social-scenario">{puzzle.scenario}</div>
+                <div className="social-question">{puzzle.question}</div>
+              </div>
+            ) : puzzle.family === "attention" ? (
               <div className="attention-panel">
                 <div className="attention-task-label">{puzzle.taskType.replace("-", " ").toUpperCase()}</div>
                 <div className="attention-prompt">{puzzle.prompt}</div>
@@ -361,6 +379,8 @@ export default function App() {
                     {selected === key && <Check className="choice-check" size={16} />}
                   </button>;
                 })
+              ) : puzzle.family === "social-emotional" ? (
+                puzzle.choices.map((option, optionIndex) => <button key={option} className={`choice-button deduction-choice ${selected === option ? "selected" : ""}`} onClick={() => setSelected(option)} aria-pressed={selected === option}><span className="deduction-letter">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span>{selected === option && <Check className="choice-check" size={16} />}</button>)
               ) : puzzle.family === "attention" ? (
                 puzzle.choices.map((option, optionIndex) => <button key={option} className={`choice-button deduction-choice ${selected === option ? "selected" : ""}`} onClick={() => setSelected(option)} aria-pressed={selected === option}><span className="deduction-letter">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span>{selected === option && <Check className="choice-check" size={16} />}</button>)
               ) : puzzle.family === "processing-speed" ? (
@@ -403,7 +423,7 @@ export default function App() {
             <div className="score-block"><span className="score-label">ANSWER ACCURACY</span><strong>{summary.accuracy}<small>%</small></strong><span className="score-sub">{summary.correct} correct out of {summary.total}</span></div>
             <div className="result-stats"><div><span>AVERAGE RESPONSE</span><b>{summary.averageTimeSeconds}s</b></div><div><span>QUESTIONS</span><b>{summary.total}</b></div><div><span>TEST MODE</span><b>{mode === "adaptive" ? "Adaptive" : "Fixed"}</b></div></div>
           </div>
-          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty} · {record.family === "matrix" ? "Matrix" : record.family === "spatial" ? "Spatial" : record.family === "working-memory" ? "Working memory" : record.family === "numerical" ? "Numerical" : record.family === "deductive" ? "Deductive" : record.family === "verbal" ? "Verbal" : record.family === "abstract" ? "Abstract" : record.family === "processing-speed" ? "Processing speed" : record.family === "attention" ? "Attention" : "Sequence"}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
+          <div className="answer-review"><h3>SESSION BREAKDOWN</h3>{records.map((record, index) => <div className="review-row" key={index}><span>Question {String(index + 1).padStart(2, "0")}</span><span>Level {record.difficulty} · {record.family === "matrix" ? "Matrix" : record.family === "spatial" ? "Spatial" : record.family === "working-memory" ? "Working memory" : record.family === "numerical" ? "Numerical" : record.family === "deductive" ? "Deductive" : record.family === "verbal" ? "Verbal" : record.family === "abstract" ? "Abstract" : record.family === "processing-speed" ? "Processing speed" : record.family === "attention" ? "Attention" : record.family === "social-emotional" ? "Social & emotional" : "Sequence"}</span><b className={record.correct ? "correct-text" : "missed-text"}>{record.correct ? "Correct" : "Review"}</b></div>)}</div>
           <div className="result-actions"><button className="primary-button" onClick={() => startTest(mode, family)}><RotateCcw size={17} /> Try another session</button><button className="secondary-button" onClick={restart}>Back to overview</button></div>
           <p className="result-disclaimer">This result reflects performance on these prototype reasoning tasks only. It is not an IQ score, diagnosis or measure of a person's overall intelligence.</p>
         </section>
