@@ -10,8 +10,9 @@ A responsive cognitive-reasoning assessment prototype for web, Android and iOS.
 - **Numerical reasoning:** continue arithmetic and geometric sequences, then solve alternating-operation patterns with four numeric choices.
 - **Deductive reasoning:** evaluate syllogisms, conditional statements and necessary conclusions using only the supplied premises.
 - **Verbal intelligence:** practise vocabulary, antonyms, analogies, word relationships and evidence-based reading comprehension across five difficulty levels.
-- **Processing speed:** practise rapid target scanning, same/different comparisons, symbol counting, odd-one-out detection and rapid matching across five levels. Response times are recorded for review; this prototype is not a standardised speed test.\n- **Attention intelligence:** practise selective search, sustained vigilance, divided attention, visual tracking and distraction control across five difficulty levels.
-- **Abstract intelligence:** discover non-verbal symbol rules through shape cycles, quantity changes, alternation, step patterns and combined transformations across five difficulty levels.
+- **Processing speed:** practise rapid target scanning, same/different comparisons, symbol counting, odd-one-out detection and rapid matching across five levels. Response times are recorded for review; this prototype is not a standardised speed test.
+- **Attention intelligence:** practise selective search, sustained vigilance, divided attention, visual tracking and distraction control across five difficulty levels.
+- **Social and emotional reasoning:** explore emotion recognition, perspective-taking, social reasoning, conflict resolution and interpretation of social cues through scenario-based questions. These tasks assess responses to written situations, not personality, mental health or a validated emotional-intelligence score.\n- **Abstract intelligence:** discover non-verbal symbol rules through shape cycles, quantity changes, alternation, step patterns and combined transformations across five difficulty levels.
 - Five difficulty levels for sequence, matrix, numerical and deductive generators, with fixed and adaptive session modes. Numerical difficulty progresses from arithmetic to geometric and alternating-operation patterns. Spatial rotation currently uses a four-orientation item format. Working-memory sequence length grows from four to eight symbols across difficulty levels.
 - **Fixed progression** and **adaptive difficulty** assessment modes.
 - Ten-question sessions with response-time tracking, accuracy summary and per-question review.
@@ -35,7 +36,7 @@ npm run typecheck
 npm run build
 ```
 
-The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, verbal item integrity and skill coverage, abstract pattern answer integrity and deterministic generation, processing-speed choice integrity and task coverage, attention choice integrity and task coverage, and adaptive difficulty boundaries.
+The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, verbal item integrity and skill coverage, abstract pattern answer integrity and deterministic generation, processing-speed choice integrity and task coverage, attention choice integrity and task coverage, social-emotional scenario integrity and skill coverage, and adaptive difficulty boundaries.
 
 ## Important assessment note
 This is an educational/research prototype, not a clinically validated IQ test. Scores describe performance on these tasks only. Do not use them for diagnosis, hiring, school placement or claims about a person's innate intelligence. Credible IQ claims require independent psychometric validation and representative norming.
