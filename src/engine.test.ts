@@ -8,7 +8,7 @@ import {
   makeWorkingMemoryPuzzle,
   makeVerbalPuzzle,
   makeAbstractPuzzle,
-  makeProcessingSpeedPuzzle,
+  makeProcessingSpeedPuzzle,\n  makeAttentionPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -212,5 +212,34 @@ describe("processing speed generator", () => {
   it("covers all five task formats", () => {
     const tasks = new Set([1, 2, 3, 4, 5].map(level => makeProcessingSpeedPuzzle(level as 1|2|3|4|5, 20).taskType));
     expect(tasks.size).toBe(5);
+  });
+});
+
+describe("attention intelligence generator", () => {
+  it("creates four unique choices including the correct answer at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 30; seed += 1) {
+        const puzzle = makeAttentionPuzzle(difficulty, seed * 7919);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.stimulus.length).toBeGreaterThan(0);
+        expect(puzzle.explanation.length).toBeGreaterThan(10);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeAttentionPuzzle(5, 7612)).toEqual(makeAttentionPuzzle(5, 7612));
+  });
+  it("covers all five attention task types", () => {
+    const types = new Set([1, 2, 3, 4, 5].map(level => makeAttentionPuzzle(level as 1|2|3|4|5, 42).taskType));
+    expect(types.size).toBe(5);
+  });
+  it("keeps visual-tracking answers within the numbered 5 by 5 grid", () => {
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const puzzle = makeAttentionPuzzle(4, seed);
+      expect(Number(puzzle.answer)).toBeGreaterThanOrEqual(1);
+      expect(Number(puzzle.answer)).toBeLessThanOrEqual(25);
+    }
   });
 });
