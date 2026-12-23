@@ -293,9 +293,7 @@ export default function App() {
                   </div>
                 ))}
               </div>
-            ) : puzzle.family === "verbal" ? (
-                puzzle.choices.map((option, optionIndex) => <button key={option} className={`choice-button deduction-choice ${selected === option ? "selected" : ""}`} onClick={() => setSelected(option)} aria-pressed={selected === option}><span className="deduction-letter">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span>{selected === option && <Check className="choice-check" size={16} />}</button>)
-              ) : puzzle.family === "numerical" ? (
+            ) : puzzle.family === "numerical" ? (
               <div className="number-sequence" aria-label="Number pattern">
                 {puzzle.sequence.map((number, index) => <div className="number-cell" key={index}><span>{number}</span><small>{String(index + 1).padStart(2, "0")}</small></div>)}
                 <div className="number-cell number-missing"><span>?</span><small>NEXT</small></div>
