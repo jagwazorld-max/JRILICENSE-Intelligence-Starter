@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention";
 
 interface BasePuzzle {
   id: string;
@@ -83,7 +83,17 @@ export interface ProcessingSpeedPuzzle extends Omit<BasePuzzle, "choices" | "ans
   rule: string;
 }
 
-export type Puzzle = ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface AttentionPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "attention";
+  taskType: "selective-search" | "sustained-vigilance" | "divided-attention" | "visual-tracking" | "distraction-control";
+  prompt: string;
+  stimulus: string[];
+  choices: string[];
+  answer: string;
+  rule: string;
+}
+\nexport type Puzzle = AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -319,6 +329,115 @@ export function makeProcessingSpeedPuzzle(difficulty: Difficulty, seed = Date.no
   return {
     id: `processing-speed-${difficulty}-${seed >>> 0}`,
     family: "processing-speed", difficulty, taskType, prompt, stimulus, choices, answer, rule,
+    explanation: `${rule} Correct response: ${answer}.`
+  };
+}
+
+
+/** Creates attention tasks covering selective, sustained, divided and controlled visual attention. */
+export function makeAttentionPuzzle(difficulty: Difficulty, seed = Date.now()): AttentionPuzzle {
+  const random = seededRandom(seed);
+  const taskType: AttentionPuzzle["taskType"] =
+    difficulty === 1 ? "selective-search" :
+    difficulty === 2 ? "sustained-vigilance" :
+    difficulty === 3 ? "divided-attention" :
+    difficulty === 4 ? "visual-tracking" : "distraction-control";
+  const symbols = ["●", "▲", "■", "◆", "✚", "⬟"];
+  let prompt = "";
+  let stimulus: string[] = [];
+  let answer = "";
+  let choices: string[] = [];
+  let rule = "";
+
+  if (taskType === "selective-search" || taskType === "sustained-vigilance") {
+    const target = symbols[Math.floor(random() * 3)];
+    const length = taskType === "selective-search" ? 18 : 28 + difficulty * 2;
+    const count = 2 + Math.floor(random() * 5);
+    const distractors = symbols.filter((symbol) => symbol !== target);
+    stimulus = Array.from({ length }, () => distractors[Math.floor(random() * distractors.length)]);
+    const positions = new Set<number>();
+    while (positions.size < count) positions.add(Math.floor(random() * length));
+    for (const position of positions) stimulus[position] = target;
+    answer = String(count);
+    prompt = taskType === "selective-search"
+      ? `Focus on ${target}. How many times does it appear?`
+      : `Maintain focus across the full stream. Count every ${target}; ignore all other symbols.`;
+    const alternatives = shuffle([-2, -1, 1, 2, 3, -3], random)
+      .map((offset) => String(count + offset)).filter((value) => Number(value) >= 0);
+    choices = [answer, ...alternatives].filter((value, index, all) => all.indexOf(value) === index).slice(0, 4);
+    while (choices.length < 4) choices.push(String(count + 4 + choices.length));
+    rule = `There are exactly ${count} target symbols in the stream.`;
+  } else if (taskType === "divided-attention") {
+    const topTarget = symbols[0];
+    const bottomTarget = symbols[1];
+    const topCount = 1 + Math.floor(random() * 4);
+    const bottomCount = 1 + Math.floor(random() * 4);
+    const makeStream = (target: string, count: number) => {
+      const other = symbols.filter((symbol) => symbol !== target);
+      const stream = Array.from({ length: 12 }, () => other[Math.floor(random() * other.length)]);
+      const positions = new Set<number>();
+      while (positions.size < count) positions.add(Math.floor(random() * stream.length));
+      for (const position of positions) stream[position] = target;
+      return stream;
+    };
+    stimulus = [...makeStream(topTarget, topCount), "│", ...makeStream(bottomTarget, bottomCount)];
+    answer = `${topCount} / ${bottomCount}`;
+    prompt = `Divide your attention: count ${topTarget} in the first row and ${bottomTarget} in the second row. Choose first-row count / second-row count.`;
+    const candidates = new Set([answer]);
+    for (const pair of [[topCount + 1, bottomCount], [topCount, bottomCount + 1], [Math.max(0, topCount - 1), bottomCount], [topCount, Math.max(0, bottomCount - 1)], [bottomCount, topCount]]) {
+      candidates.add(`${pair[0]} / ${pair[1]}`);
+    }
+    choices = shuffle([...candidates], random).slice(0, 4);
+    rule = `The first row contains ${topCount} circles and the second row contains ${bottomCount} triangles.`;
+  } else if (taskType === "visual-tracking") {
+    const start = 7 + Math.floor(random() * 9);
+    const moves = Array.from({ length: 5 + difficulty }, () => ["↑", "↓", "←", "→"][Math.floor(random() * 4)]);
+    let row = Math.floor((start - 1) / 5);
+    let col = (start - 1) % 5;
+    for (const move of moves) {
+      if (move === "↑") row = Math.max(0, row - 1);
+      if (move === "↓") row = Math.min(4, row + 1);
+      if (move === "←") col = Math.max(0, col - 1);
+      if (move === "→") col = Math.min(4, col + 1);
+    }
+    const end = row * 5 + col + 1;
+    answer = String(end);
+    stimulus = moves;
+    prompt = `Track a marker on a 5 × 5 numbered grid. It starts at cell ${start}. Follow each arrow in order. Which cell does it finish on?`;
+    const options = new Set([end]);
+    for (const offset of shuffle([-6, -5, -1, 1, 5, 6, -2, 2], random)) {
+      const candidate = end + offset;
+      if (candidate >= 1 && candidate <= 25) options.add(candidate);
+      if (options.size === 4) break;
+    }
+    while (options.size < 4) options.add(((end + options.size + 7) % 25) + 1);
+    choices = shuffle([...options].map(String), random);
+    rule = `Following the arrows from cell ${start} ends at cell ${end}.`;
+  } else {
+    const targetPair = [symbols[Math.floor(random() * 3)], symbols[3 + Math.floor(random() * 3)]];
+    const present = random() > 0.5;
+    stimulus = Array.from({ length: 18 }, () => symbols[Math.floor(random() * symbols.length)]);
+    if (present) {
+      const at = Math.floor(random() * (stimulus.length - 1));
+      stimulus[at] = targetPair[0];
+      stimulus[at + 1] = targetPair[1];
+    } else {
+      for (let index = 0; index < stimulus.length - 1; index += 1) {
+        if (stimulus[index] === targetPair[0] && stimulus[index + 1] === targetPair[1]) {
+          stimulus[index + 1] = symbols[(symbols.indexOf(targetPair[1]) + 1) % symbols.length];
+        }
+      }
+    }
+    answer = present ? "Present" : "Absent";
+    prompt = `Ignore irrelevant symbols. Does the exact adjacent target pair ${targetPair[0]} ${targetPair[1]} appear anywhere in the stream?`;
+    choices = shuffle(["Present", "Absent", "Only reversed", "Cannot determine"], random);
+    rule = present ? "The exact target pair appears next to each other in the stream." : "The exact target pair does not appear next to each other in the stream.";
+  }
+  choices = shuffle([...new Set(choices)], random);
+  while (choices.length < 4) choices.push(`Choice ${choices.length + 1}`);
+  return {
+    id: `attention-${difficulty}-${seed >>> 0}`,
+    family: "attention", difficulty, taskType, prompt, stimulus, choices, answer, rule,
     explanation: `${rule} Correct response: ${answer}.`
   };
 }
