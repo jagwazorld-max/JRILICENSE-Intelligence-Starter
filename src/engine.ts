@@ -387,7 +387,7 @@ export function makeAttentionPuzzle(difficulty: Difficulty, seed = Date.now()): 
     for (const pair of [[topCount + 1, bottomCount], [topCount, bottomCount + 1], [Math.max(0, topCount - 1), bottomCount], [topCount, Math.max(0, bottomCount - 1)], [bottomCount, topCount]]) {
       candidates.add(`${pair[0]} / ${pair[1]}`);
     }
-    choices = shuffle([...candidates], random).slice(0, 4);
+    choices = shuffle([answer, ...shuffle([...candidates].filter((candidate) => candidate !== answer), random).slice(0, 3)], random);
     rule = `The first row contains ${topCount} circles and the second row contains ${bottomCount} triangles.`;
   } else if (taskType === "visual-tracking") {
     const start = 7 + Math.floor(random() * 9);
@@ -422,10 +422,12 @@ export function makeAttentionPuzzle(difficulty: Difficulty, seed = Date.now()): 
       stimulus[at] = targetPair[0];
       stimulus[at + 1] = targetPair[1];
     } else {
-      for (let index = 0; index < stimulus.length - 1; index += 1) {
-        if (stimulus[index] === targetPair[0] && stimulus[index + 1] === targetPair[1]) {
-          stimulus[index + 1] = symbols[(symbols.indexOf(targetPair[1]) + 1) % symbols.length];
-        }
+      // Build a stream that cannot contain the target pair, including across edits.
+      stimulus = [];
+      for (let index = 0; index < 18; index += 1) {
+        const previous = stimulus[index - 1];
+        const available = symbols.filter((symbol) => !(previous === targetPair[0] && symbol === targetPair[1]));
+        stimulus.push(available[Math.floor(random() * available.length)]);
       }
     }
     answer = present ? "Present" : "Absent";
