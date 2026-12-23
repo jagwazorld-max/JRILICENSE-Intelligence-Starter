@@ -104,7 +104,8 @@ export interface SocialEmotionalPuzzle extends Omit<BasePuzzle, "choices" | "ans
   answer: string;
   explanation: string;
 }
-\nexport type Puzzle = SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export type Puzzle = SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
