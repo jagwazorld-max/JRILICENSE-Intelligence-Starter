@@ -11,7 +11,8 @@ import {
   makeVerbalPuzzle,
   makeAbstractPuzzle,
   makeProcessingSpeedPuzzle,
-  makeAttentionPuzzle,\n  makeSocialEmotionalPuzzle,
+  makeAttentionPuzzle,
+  makeSocialEmotionalPuzzle,
   nextAdaptiveDifficulty,
   type Difficulty,
   type Puzzle,
@@ -58,7 +59,8 @@ function makePuzzle(family: PuzzleFamily, difficulty: Difficulty, index: number)
   if (family === "verbal") return makeVerbalPuzzle(difficulty, seed);
   if (family === "abstract") return makeAbstractPuzzle(difficulty, seed);
   if (family === "processing-speed") return makeProcessingSpeedPuzzle(difficulty, seed);
-  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);\n  if (family === "social-emotional") return makeSocialEmotionalPuzzle(difficulty, seed);
+  if (family === "attention") return makeAttentionPuzzle(difficulty, seed);
+  if (family === "social-emotional") return makeSocialEmotionalPuzzle(difficulty, seed);
   return makeSequencePuzzle(difficulty, seed);
 }
 
