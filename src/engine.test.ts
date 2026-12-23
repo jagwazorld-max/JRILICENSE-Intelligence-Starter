@@ -8,6 +8,7 @@ import {
   makeWorkingMemoryPuzzle,
   makeVerbalPuzzle,
   makeAbstractPuzzle,
+  makeProcessingSpeedPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -190,4 +191,26 @@ describe("abstract intelligence generator", () => {
   const categories=new Set([1,2,3,4,5].map(level=>makeAbstractPuzzle(level as 1|2|3|4|5,4).patternType));
   expect(categories.size).toBeGreaterThanOrEqual(4);
  });
+});
+
+describe("processing speed generator", () => {
+  it("creates four unique choices including the correct response at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 25; seed += 1) {
+        const puzzle = makeProcessingSpeedPuzzle(difficulty, seed * 7919);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.stimulus.length).toBeGreaterThan(0);
+        expect(puzzle.explanation.length).toBeGreaterThan(10);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeProcessingSpeedPuzzle(5, 9142)).toEqual(makeProcessingSpeedPuzzle(5, 9142));
+  });
+  it("covers all five task formats", () => {
+    const tasks = new Set([1, 2, 3, 4, 5].map(level => makeProcessingSpeedPuzzle(level as 1|2|3|4|5, 20).taskType));
+    expect(tasks.size).toBe(5);
+  });
 });
