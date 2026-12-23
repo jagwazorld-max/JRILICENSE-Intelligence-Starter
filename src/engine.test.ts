@@ -7,6 +7,7 @@ import {
   makeSpatialPuzzle,
   makeWorkingMemoryPuzzle,
   makeVerbalPuzzle,
+  makeAbstractPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -170,4 +171,23 @@ describe("verbal intelligence generator", () => {
     const skills = new Set(Array.from({ length: 100 }, (_, seed) => makeVerbalPuzzle(3, (seed + 1) * 7919).skill));
     expect(skills).toEqual(new Set(["vocabulary", "antonym", "analogy", "relationship", "comprehension"]));
   });
+});
+
+
+describe("abstract intelligence generator", () => {
+ it("creates four distinct choices including the answer at all five levels", () => {
+  for (const difficulty of [1,2,3,4,5] as const) for (let seed=1;seed<=25;seed+=1) {
+   const puzzle=makeAbstractPuzzle(difficulty,seed*7919);
+   expect(puzzle.sequence.length).toBeGreaterThanOrEqual(2);
+   expect(puzzle.choices).toHaveLength(4);
+   expect(new Set(puzzle.choices).size).toBe(4);
+   expect(puzzle.choices).toContain(puzzle.answer);
+   expect(puzzle.rule.length).toBeGreaterThan(20);
+  }
+ });
+ it("is deterministic for a fixed seed",()=>{expect(makeAbstractPuzzle(5,8123)).toEqual(makeAbstractPuzzle(5,8123));});
+ it("covers several abstract pattern families",()=>{
+  const categories=new Set([1,2,3,4,5].map(level=>makeAbstractPuzzle(level as 1|2|3|4|5,4).patternType));
+  expect(categories.size).toBeGreaterThanOrEqual(4);
+ });
 });
