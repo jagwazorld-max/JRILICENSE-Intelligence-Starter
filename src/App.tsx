@@ -232,6 +232,17 @@ export default function App() {
                 <ArrowRight size={19} />
               </button>
             </div>
+
+              <button className="mode-card" onClick={() => startTest("adaptive", "abstract")}>
+                <span className="mode-icon purple"><Zap size={19} /></span>
+                <span className="mode-text"><b>Adaptive · Abstract intelligence</b><small>Discover unfamiliar visual rules and symbol patterns.</small></span>
+                <ArrowRight size={19} />
+              </button>
+              <button className="mode-card" onClick={() => startTest("fixed", "abstract")}>
+                <span className="mode-icon blue"><Target size={19} /></span>
+                <span className="mode-text"><b>Fixed · Abstract intelligence</b><small>Progress through non-verbal pattern challenges.</small></span>
+                <ArrowRight size={19} />
+              </button>
             <p className="privacy-note">No account required for this prototype. Your session stays in this browser.</p>
           </div>
           <div className="hero-visual">
