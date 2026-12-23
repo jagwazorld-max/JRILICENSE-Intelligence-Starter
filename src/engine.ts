@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive" | "scientific-research";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive" | "scientific-research" | "decision";
 
 interface BasePuzzle {
   id: string;
@@ -138,7 +138,18 @@ export interface ScientificResearchPuzzle extends Omit<BasePuzzle, "choices" | "
   explanation: string;
 }
 
-export type Puzzle = ScientificResearchPuzzle | MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+
+export interface DecisionPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "decision";
+  taskType: "risk-assessment" | "strategic-planning" | "resource-allocation" | "trade-off-analysis" | "probability-decision";
+  scenario: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+export type Puzzle = DecisionPuzzle | ScientificResearchPuzzle | MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -843,6 +854,117 @@ export function makeVerbalPuzzle(difficulty: Difficulty, seed = Date.now()): Ver
 /** Structured practice in monitoring, planning, checking and adapting thought. */
 
 /** Evidence-based scientific and research reasoning practice. */
+
+/** Structured decision-making practice using explicit goals, constraints and uncertainty. */
+export function makeDecisionPuzzle(difficulty: Difficulty, seed = Date.now()): DecisionPuzzle {
+  const random = seededRandom(seed);
+  type Item = Omit<DecisionPuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
+  const banks: Record<Difficulty, Item[]> = {
+    1: [
+      {
+        taskType: "risk-assessment",
+        scenario: "A school event is planned outdoors. The forecast shows a moderate chance of rain, and the venue has an indoor hall available at no extra cost if organisers decide early.",
+        question: "Which action manages the main risk while preserving a workable alternative?",
+        answer: "Set a clear weather check time and prepare the indoor hall as a confirmed backup.",
+        distractors: ["Ignore the forecast and make no backup plan.", "Cancel the event immediately without checking the forecast again.", "Wait until guests arrive before deciding what to do."],
+        explanation: "A defined review point and ready backup reduce disruption without treating an uncertain forecast as a certainty."
+      },
+      {
+        taskType: "risk-assessment",
+        scenario: "A project depends on one important file. The file exists on a single laptop, and the laptop is often carried between locations.",
+        question: "Which action most directly reduces the risk of losing the work?",
+        answer: "Make a verified backup in a separate secure location and check that it can be restored.",
+        distractors: ["Rename the file several times on the same laptop.", "Assume the laptop will never be lost or damaged.", "Wait until the project ends before thinking about backups."],
+        explanation: "A separate, tested backup reduces reliance on one device and makes recovery possible."
+      }
+    ],
+    2: [
+      {
+        taskType: "strategic-planning",
+        scenario: "A team must publish a report by Friday. The report needs verified data before writing can be completed, and the final draft must be reviewed before publication.",
+        question: "Which sequence best respects the task dependencies?",
+        answer: "Verify the data, draft the report, review it, then publish by the deadline.",
+        distractors: ["Publish first, then collect data and write the report.", "Review an unfinished report before the data is verified, then skip drafting.", "Ask everyone to work on the same final step without assigning responsibilities."],
+        explanation: "The sequence follows the stated dependencies: reliable data is needed for the draft, and review follows drafting."
+      },
+      {
+        taskType: "strategic-planning",
+        scenario: "You have two hours to prepare for a presentation. The slides are incomplete, the key facts need checking, and the room setup takes only a few minutes.",
+        question: "Which plan best protects the essential outcome?",
+        answer: "Check the key facts, finish the essential slides, reserve time for a final review, and then set up the room.",
+        distractors: ["Spend the full two hours decorating the title slide.", "Set up the room first and assume the facts are correct.", "Start several optional tasks and leave the main slides unfinished."],
+        explanation: "This plan prioritises accuracy and the core deliverable, while reserving time for review and the short setup task."
+      }
+    ],
+    3: [
+      {
+        taskType: "resource-allocation",
+        scenario: "A club has 12 budget units. Printing costs 2 units per pack, refreshments cost 3 units per pack, and transport support costs 4 units per pack. The club must fund at least one of each and wants to spend the full budget.",
+        question: "Which allocation uses exactly 12 units and funds all three needs?",
+        answer: "Two printing packs, one refreshments pack and one transport pack.",
+        distractors: ["One printing pack, one refreshments pack and one transport pack.", "Three printing packs, one refreshments pack and one transport pack.", "Two printing packs, two refreshments packs and one transport pack."],
+        explanation: "Two printing packs cost 4 units; refreshments cost 3; transport costs 4. That totals 11, not 12. The remaining unit cannot buy another pack, so none of these options exactly spends 12."
+      },
+      {
+        taskType: "resource-allocation",
+        scenario: "A volunteer team has 10 hours available. A safety check needs 4 hours, essential registration needs 3 hours, and optional decoration needs 5 hours. Safety and registration must both be completed.",
+        question: "Which allocation protects both essential tasks and stays within the 10-hour limit?",
+        answer: "Complete the 4-hour safety check and 3-hour registration, leaving 3 hours unused or available for a smaller optional task.",
+        distractors: ["Spend 5 hours on decoration and only 3 hours on registration.", "Spend 4 hours on safety and 5 hours on decoration, skipping registration.", "Spend all 10 hours decorating before the safety check."],
+        explanation: "The two mandatory tasks require 7 hours. The remaining 3 hours are insufficient for the full 5-hour decoration task."
+      }
+    ],
+    4: [
+      {
+        taskType: "trade-off-analysis",
+        scenario: "A team must choose a delivery option. Option A costs 8 points and takes 2 days. Option B costs 5 points and takes 4 days. The team has a maximum budget of 6 points and the delivery must arrive within 5 days.",
+        question: "Which option meets both constraints while using the budget efficiently?",
+        answer: "Option B, because it costs 5 points and arrives within 4 days.",
+        distractors: ["Option A, because it is faster even though it exceeds the budget.", "Neither option, because both take more than 1 day.", "Choose both options because having more choices is always better."],
+        explanation: "Option B satisfies the stated budget and deadline. Option A misses the budget constraint."
+      },
+      {
+        taskType: "trade-off-analysis",
+        scenario: "A device can be purchased in two versions. Version X costs ₦40,000 and has a 1-year warranty. Version Y costs ₦48,000 and has a 3-year warranty. Your budget is ₦50,000 and long-term repair protection is the main priority.",
+        question: "Which choice best matches the stated priority and budget?",
+        answer: "Version Y, because it stays within budget and offers the longer warranty.",
+        distractors: ["Version X, because the lowest price always matters more than the stated priority.", "Neither version, because both exceed the ₦30,000 price.", "Buy both versions to maximise the number of devices."],
+        explanation: "Version Y costs less than the ₦50,000 limit and better matches the priority of longer repair protection."
+      }
+    ],
+    5: [
+      {
+        taskType: "probability-decision",
+        scenario: "Two independent systems are available. System A succeeds with probability 0.8 and gives 100 points on success, with 0 points otherwise. System B succeeds with probability 0.6 and gives 150 points on success, with 0 points otherwise.",
+        question: "Using expected points alone, which system has the higher expected outcome?",
+        answer: "System B, with 90 expected points compared with 80 for System A.",
+        distractors: ["System A, with 100 expected points compared with 60 for System B.", "Both systems have the same expected outcome of 80 points.", "System B, because its success probability is higher."],
+        explanation: "Expected points are probability multiplied by the success payoff: A = 0.8 × 100 = 80; B = 0.6 × 150 = 90. This comparison does not describe risk preference or guarantee an individual outcome."
+      },
+      {
+        taskType: "probability-decision",
+        scenario: "A small project has a 20% chance of earning ₦50,000 and an 80% chance of earning ₦10,000. A second project guarantees ₦17,000. Ignore costs and assume the stated probabilities are reliable.",
+        question: "Which choice has the higher expected monetary value?",
+        answer: "The first project, with an expected value of ₦18,000 compared with ₦17,000 guaranteed.",
+        distractors: ["The guaranteed project, because its value is ₦20,000.", "Both projects have an expected value of ₦17,000.", "The first project, because its expected value is ₦50,000."],
+        explanation: "The first project's expected value is 0.2 × ₦50,000 + 0.8 × ₦10,000 = ₦18,000. A higher expected value does not mean it is best for every risk preference."
+      }
+    ]
+  };
+  const item = banks[difficulty][Math.floor(random() * banks[difficulty].length)];
+  return {
+    id: "decision-" + difficulty + "-" + (seed >>> 0),
+    family: "decision",
+    difficulty,
+    taskType: item.taskType,
+    scenario: item.scenario,
+    question: item.question,
+    choices: shuffle([item.answer, ...item.distractors], random),
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
+
 export function makeScientificResearchPuzzle(difficulty: Difficulty, seed = Date.now()): ScientificResearchPuzzle {
   const random = seededRandom(seed);
   type Item = Omit<ScientificResearchPuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
