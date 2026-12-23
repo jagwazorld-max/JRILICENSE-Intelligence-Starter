@@ -9,7 +9,8 @@ import {
   makeVerbalPuzzle,
   makeAbstractPuzzle,
   makeProcessingSpeedPuzzle,
-  makeAttentionPuzzle,\n  makeSocialEmotionalPuzzle,
+  makeAttentionPuzzle,
+  makeSocialEmotionalPuzzle,
   nextAdaptiveDifficulty
 } from "./engine";
 
