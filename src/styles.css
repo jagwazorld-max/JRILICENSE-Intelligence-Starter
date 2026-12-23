@@ -165,3 +165,23 @@ h1 span,.results-layout h2 span{background:linear-gradient(100deg,#9eafff,#c2a9f
 .creative-brief{margin:17px 0 18px;padding:17px 19px;border:1px solid rgba(151,164,205,.14);border-radius:12px;background:rgba(10,15,28,.35);font-size:14px;line-height:1.75;color:#aab9da}
 .creative-question{font-size:clamp(16px,2.3vw,20px);line-height:1.65;color:#e3e9ff;font-weight:650}
 @media(max-width:650px){.creative-panel{margin:22px auto 26px;padding:17px 12px}.creative-brief{font-size:13px;padding:14px}.creative-question{font-size:15px}}
+
+
+/* Metacognitive reasoning and confidence reflection */
+.metacognitive-panel{max-width:740px;margin:28px auto 24px;padding:clamp(20px,4vw,32px);border:1px solid rgba(151,164,205,.2);border-radius:16px;background:linear-gradient(145deg,rgba(38,48,78,.72),rgba(23,29,49,.78))}
+.metacognitive-task-label{display:inline-flex;padding:6px 9px;border:1px solid rgba(158,175,255,.25);border-radius:6px;color:#aebaff;background:rgba(112,130,230,.08);font:9px "DM Mono",monospace;letter-spacing:1.2px}
+.metacognitive-brief{margin:17px 0 18px;padding:17px 19px;border:1px solid rgba(151,164,205,.14);border-radius:12px;background:rgba(10,15,28,.35);font-size:14px;line-height:1.75;color:#aab9da}
+.metacognitive-question{font-size:clamp(16px,2.3vw,20px);line-height:1.65;color:#e3e9ff;font-weight:650}
+.confidence-control{margin-top:23px;padding:20px;border:1px solid rgba(158,175,255,.2);border-radius:13px;background:rgba(112,130,230,.055)}
+.confidence-heading{font:10px "DM Mono",monospace;letter-spacing:1.1px;color:#b9c5ff}
+.confidence-control>p{margin:9px 0 15px;color:#8998b7;font-size:11px;line-height:1.6}
+.confidence-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.confidence-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:65px;padding:10px 5px;border:1px solid rgba(151,164,205,.17);border-radius:10px;background:#151e34;color:#aab5cb}
+.confidence-option b{font-size:16px;color:#dce3ff}
+.confidence-option span{font-size:10px}
+.confidence-option:hover,.confidence-option.selected{border-color:#9eafff;background:rgba(111,128,231,.17);color:#eef1ff}
+.confidence-summary{margin-top:23px;padding:21px 23px;border:1px solid rgba(151,164,205,.18);border-radius:14px;background:rgba(30,40,66,.42)}
+.confidence-summary>span{display:block;color:#aebaff;font:9px "DM Mono",monospace;letter-spacing:1.1px}
+.confidence-summary strong{display:block;margin:8px 0;font-size:34px;letter-spacing:-1px;color:#dce3ff;font-variant-numeric:tabular-nums}
+.confidence-summary p{max-width:580px;margin:0;color:#8f9cb7;font-size:11px;line-height:1.7}
+@media(max-width:650px){.metacognitive-panel{margin:22px auto 20px;padding:17px 12px}.metacognitive-brief{font-size:13px;padding:14px}.metacognitive-question{font-size:15px}.confidence-control{padding:15px 11px}.confidence-options{gap:5px}.confidence-option{min-height:62px;padding:8px 2px}.confidence-option b{font-size:14px}.confidence-option span{font-size:9px}.confidence-summary{padding:17px}}
