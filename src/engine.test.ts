@@ -14,6 +14,7 @@ import {
   makeCreativePuzzle,
   makeMetacognitivePuzzle,
   makeScientificResearchPuzzle,
+  makeDecisionPuzzle,
   calculateConfidenceBrierScore,
   nextAdaptiveDifficulty
 } from "./engine";
@@ -366,5 +367,56 @@ describe("scientific and research intelligence generator", () => {
   it("covers all five scientific and research skills across difficulty levels", () => {
     const skills = new Set([1, 2, 3, 4, 5].map(level => makeScientificResearchPuzzle(level as 1|2|3|4|5, 81).taskType));
     expect(skills.size).toBe(5);
+  });
+});
+
+
+describe("decision intelligence generator", () => {
+  it("creates four unique choices including the best-supported decision at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 30; seed += 1) {
+        const puzzle = makeDecisionPuzzle(difficulty, seed * 6007);
+        expect(puzzle.family).toBe("decision");
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.scenario.length).toBeGreaterThan(35);
+        expect(puzzle.question.length).toBeGreaterThan(20);
+        expect(puzzle.explanation.length).toBeGreaterThan(30);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeDecisionPuzzle(5, 7219)).toEqual(makeDecisionPuzzle(5, 7219));
+  });
+  it("covers all five decision-making skills across difficulty levels", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeDecisionPuzzle(level as 1|2|3|4|5, 91).taskType));
+    expect(skills.size).toBe(5);
+  });
+  it("uses an internally consistent exact-budget resource allocation", () => {
+    let allocationChecked = false;
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const puzzle = makeDecisionPuzzle(3, seed);
+      if (puzzle.scenario.startsWith("A club has 12 budget units")) {
+        expect(puzzle.answer).toBe("One printing pack, two refreshments packs and one transport pack.");
+        expect(1 * 2 + 2 * 3 + 1 * 4).toBe(12);
+        expect(puzzle.explanation).toContain("exactly 12 units");
+        allocationChecked = true;
+      }
+    }
+    expect(allocationChecked).toBe(true);
+  });
+  it("explains the expected-value comparison for probability decisions", () => {
+    let probabilityChecked = false;
+    for (let seed = 1; seed <= 50; seed += 1) {
+      const puzzle = makeDecisionPuzzle(5, seed);
+      if (puzzle.scenario.startsWith("Two independent systems")) {
+        expect(puzzle.answer).toContain("90 expected points");
+        expect(puzzle.explanation).toContain("A = 0.8 × 100 = 80");
+        expect(puzzle.explanation).toContain("B = 0.6 × 150 = 90");
+        probabilityChecked = true;
+      }
+    }
+    expect(probabilityChecked).toBe(true);
   });
 });
