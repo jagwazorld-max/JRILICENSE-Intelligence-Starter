@@ -34,7 +34,7 @@ npm run typecheck
 npm run build
 ```
 
-The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, verbal item integrity and skill coverage, abstract pattern answer integrity and deterministic generation, processing-speed choice integrity and task coverage, and adaptive difficulty boundaries.
+The test suite checks deterministic puzzle generation, answer-choice integrity, matrix completion cells, spatial orientation choices, working-memory sequence integrity, numerical answer-choice integrity and progression rules, verbal item integrity and skill coverage, abstract pattern answer integrity and deterministic generation, processing-speed choice integrity and task coverage, attention choice integrity and task coverage, and adaptive difficulty boundaries.
 
 ## Important assessment note
 This is an educational/research prototype, not a clinically validated IQ test. Scores describe performance on these tasks only. Do not use them for diagnosis, hiring, school placement or claims about a person's innate intelligence. Credible IQ claims require independent psychometric validation and representative norming.
