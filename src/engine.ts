@@ -901,9 +901,9 @@ export function makeDecisionPuzzle(difficulty: Difficulty, seed = Date.now()): D
         taskType: "resource-allocation",
         scenario: "A club has 12 budget units. Printing costs 2 units per pack, refreshments cost 3 units per pack, and transport support costs 4 units per pack. The club must fund at least one of each and wants to spend the full budget.",
         question: "Which allocation uses exactly 12 units and funds all three needs?",
-        answer: "Two printing packs, one refreshments pack and one transport pack.",
-        distractors: ["One printing pack, one refreshments pack and one transport pack.", "Three printing packs, one refreshments pack and one transport pack.", "Two printing packs, two refreshments packs and one transport pack."],
-        explanation: "Two printing packs cost 4 units; refreshments cost 3; transport costs 4. That totals 11, not 12. The remaining unit cannot buy another pack, so none of these options exactly spends 12."
+        answer: "One printing pack, two refreshments packs and one transport pack.",
+        distractors: ["One printing pack, one refreshments pack and one transport pack.", "Three printing packs, one refreshments pack and one transport pack.", "Two printing packs, one refreshments pack and one transport pack."],
+        explanation: "Printing costs 2 units, two refreshments packs cost 6, and transport costs 4. The total is exactly 12 units."
       },
       {
         taskType: "resource-allocation",
