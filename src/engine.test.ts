@@ -12,6 +12,8 @@ import {
   makeAttentionPuzzle,
   makeSocialEmotionalPuzzle,
   makeCreativePuzzle,
+  makeMetacognitivePuzzle,
+  calculateConfidenceBrierScore,
   nextAdaptiveDifficulty
 } from "./engine";
 
@@ -289,5 +291,55 @@ describe("creative intelligence generator", () => {
   it("covers all five creative reasoning skills across difficulty levels", () => {
     const skills = new Set([1, 2, 3, 4, 5].map(level => makeCreativePuzzle(level as 1|2|3|4|5, 37).taskType));
     expect(skills.size).toBe(5);
+  });
+});
+
+
+describe("metacognitive intelligence generator", () => {
+  it("creates four unique answers including the supported response at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 20; seed += 1) {
+        const puzzle = makeMetacognitivePuzzle(difficulty, seed * 4001);
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.brief.length).toBeGreaterThan(25);
+        expect(puzzle.prompt.length).toBeGreaterThan(20);
+        expect(puzzle.explanation.length).toBeGreaterThan(30);
+      }
+    }
+  });
+  it("is deterministic for a fixed seed", () => {
+    expect(makeMetacognitivePuzzle(5, 941)).toEqual(makeMetacognitivePuzzle(5, 941));
+  });
+  it("covers all five metacognitive skills across difficulty levels", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeMetacognitivePuzzle(level as 1|2|3|4|5, 73).taskType));
+    expect(skills.size).toBe(5);
+  });
+});
+
+describe("confidence calibration helper", () => {
+  it("returns null when no confidence ratings were recorded", () => {
+    expect(calculateConfidenceBrierScore([{ correct: true, elapsedMs: 500, difficulty: 1, family: "sequence" }])).toBeNull();
+  });
+  it("scores accurate high confidence lower than inaccurate high confidence", () => {
+    const accurate = calculateConfidenceBrierScore([
+      { correct: true, elapsedMs: 500, difficulty: 1, family: "metacognitive", confidenceLevel: 4 },
+      { correct: false, elapsedMs: 500, difficulty: 1, family: "metacognitive", confidenceLevel: 1 }
+    ]);
+    const overconfident = calculateConfidenceBrierScore([
+      { correct: false, elapsedMs: 500, difficulty: 1, family: "metacognitive", confidenceLevel: 4 }
+    ]);
+    expect(accurate).toBeCloseTo(0.03125, 5);
+    expect(overconfident).toBe(1);
+  });
+  it("returns a value between zero and one", () => {
+    const score = calculateConfidenceBrierScore([
+      { correct: true, elapsedMs: 800, difficulty: 2, family: "metacognitive", confidenceLevel: 3 },
+      { correct: false, elapsedMs: 900, difficulty: 2, family: "metacognitive", confidenceLevel: 2 }
+    ]);
+    expect(score).not.toBeNull();
+    expect(score as number).toBeGreaterThanOrEqual(0);
+    expect(score as number).toBeLessThanOrEqual(1);
   });
 });
