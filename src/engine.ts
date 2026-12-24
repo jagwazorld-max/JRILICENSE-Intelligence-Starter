@@ -1,7 +1,7 @@
 export type Shape = "circle" | "triangle" | "square" | "diamond" | "hexagon";
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 export type TestMode = "fixed" | "adaptive";
-export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive" | "scientific-research" | "decision";
+export type PuzzleFamily = "sequence" | "matrix" | "spatial" | "working-memory" | "numerical" | "deductive" | "verbal" | "abstract" | "processing-speed" | "attention" | "social-emotional" | "creative" | "metacognitive" | "scientific-research" | "decision" | "systems";
 
 interface BasePuzzle {
   id: string;
@@ -149,7 +149,17 @@ export interface DecisionPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
   explanation: string;
 }
 
-export type Puzzle = DecisionPuzzle | ScientificResearchPuzzle | MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
+export interface SystemsPuzzle extends Omit<BasePuzzle, "choices" | "answer"> {
+  family: "systems";
+  taskType: "systems-thinking" | "causal-analysis" | "feedback-loops" | "bottleneck-analysis" | "dependency-analysis";
+  scenario: string;
+  question: string;
+  choices: string[];
+  answer: string;
+  explanation: string;
+}
+
+export type Puzzle = SystemsPuzzle | DecisionPuzzle | ScientificResearchPuzzle | MetacognitivePuzzle | CreativePuzzle | SocialEmotionalPuzzle | AttentionPuzzle | ProcessingSpeedPuzzle | SequencePuzzle | MatrixPuzzle | SpatialPuzzle | WorkingMemoryPuzzle | NumericalPuzzle | DeductivePuzzle | VerbalPuzzle | AbstractPuzzle;
 
 export interface ResponseRecord {
   correct: boolean;
@@ -1178,6 +1188,157 @@ export function makeMetacognitivePuzzle(difficulty: Difficulty, seed = Date.now(
     taskType: item.taskType,
     brief: item.brief,
     prompt: item.prompt,
+    choices: shuffle([item.answer, ...item.distractors], random),
+    answer: item.answer,
+    explanation: item.explanation
+  };
+}
+
+
+/** Scenario-based systems reasoning with explicit relationships and constraints. */
+export function makeSystemsPuzzle(difficulty: Difficulty, seed = Date.now()): SystemsPuzzle {
+  const random = seededRandom(seed);
+  type Item = Omit<SystemsPuzzle, "id" | "family" | "difficulty" | "choices"> & { distractors: string[] };
+  const banks: Record<Difficulty, Item[]> = {
+    1: [
+      {
+        taskType: "systems-thinking",
+        scenario: "A school event relies on four connected stages: notices reach families, families register, transport is arranged, and students arrive. Organisers report low attendance but have not measured how many people move from one stage to the next.",
+        question: "What is the strongest first step for improving the whole system rather than guessing at one part?",
+        answer: "Measure how many people move through each stage, then locate the largest drop-off.",
+        distractors: [
+          "Buy more refreshments before checking why attendance is low.",
+          "Increase the number of seats even though the arrival problem is not understood.",
+          "Change the event title and assume every stage will improve."
+        ],
+        explanation: "A connected process must be examined end to end. Stage-by-stage conversion data shows where the system is losing participants."
+      },
+      {
+        taskType: "systems-thinking",
+        scenario: "A community library has books, volunteers, opening hours and a loan desk. Visitors say they cannot borrow books, but the library has only counted the number of books on its shelves.",
+        question: "Which investigation best reflects the library as a connected service?",
+        answer: "Trace a visitor's journey from opening hours and help availability through search, checkout and return.",
+        distractors: [
+          "Buy more books without checking whether visitors can access the loan desk.",
+          "Count the shelves again and treat the shelf total as the service result.",
+          "Reduce opening hours before finding out when visitors need the service."
+        ],
+        explanation: "Service quality depends on how resources, people, access and processes work together, not on one isolated inventory number."
+      }
+    ],
+    2: [
+      {
+        taskType: "causal-analysis",
+        scenario: "A town notices that ice-cream sales and reports of sunburn both increase on the same weekends. The data does not show that buying ice cream changes anyone's exposure to sunlight.",
+        question: "Which explanation is most defensible from the information given?",
+        answer: "Hot, sunny weather may increase both ice-cream purchases and time spent in the sun.",
+        distractors: [
+          "Eating ice cream directly causes sunburn.",
+          "Sunburn makes people buy ice cream later that same day.",
+          "The two trends prove that one must be responsible for the other."
+        ],
+        explanation: "A shared factor can influence two observed outcomes. The correlation alone does not establish a causal link between the outcomes."
+      },
+      {
+        taskType: "causal-analysis",
+        scenario: "A school observes that classes using the computer room often have higher test scores. Those classes also receive extra teacher support, and no comparison has separated the effects.",
+        question: "What should be done before concluding that computer-room use caused the higher scores?",
+        answer: "Compare similar groups while accounting for teacher support and other relevant differences.",
+        distractors: [
+          "Declare the computers effective because the two measures rose together.",
+          "Ignore teacher support because it was not the main thing being studied.",
+          "Remove computers from every class without collecting further evidence."
+        ],
+        explanation: "Teacher support is a possible confounding factor. A fair comparison must account for other differences that could explain the result."
+      }
+    ],
+    3: [
+      {
+        taskType: "feedback-loops",
+        scenario: "A learning community gains users. More users share useful explanations, which makes the community more valuable and attracts still more users. The cycle continues without a built-in limit.",
+        question: "What kind of feedback loop is described?",
+        answer: "A reinforcing loop: growth in one part amplifies growth in the next cycle.",
+        distractors: [
+          "A balancing loop: the process automatically reduces the original growth.",
+          "A one-way chain with no effect returning to an earlier stage.",
+          "A random process in which each stage is unrelated to the others."
+        ],
+        explanation: "The loop reinforces its starting change: more users create more value, which attracts more users. Reinforcing describes amplification, not whether the outcome is good."
+      },
+      {
+        taskType: "feedback-loops",
+        scenario: "A water tank's level rises above its target. A float valve opens less as the level rises, reducing incoming water until the level returns toward the target.",
+        question: "Which feedback pattern best describes the valve?",
+        answer: "A balancing loop because its response opposes the rise and moves the level toward a target.",
+        distractors: [
+          "A reinforcing loop because a higher level causes an even higher level.",
+          "No feedback, because the valve responds to the water level.",
+          "A one-time action that has no relationship to the measured level."
+        ],
+        explanation: "Balancing feedback counteracts a change. The valve reduces inflow when the measured level is too high."
+      }
+    ],
+    4: [
+      {
+        taskType: "bottleneck-analysis",
+        scenario: "A document pipeline can receive 80 records per hour, verify 35 per hour, review 60 per hour and publish 55 per hour. Each record passes through all four stages in that order.",
+        question: "What currently limits the maximum end-to-end throughput?",
+        answer: "Verification, which limits the pipeline to 35 records per hour.",
+        distractors: [
+          "Receiving, which limits the pipeline to 80 records per hour.",
+          "Review, which limits the pipeline to 60 records per hour.",
+          "Publishing, which limits the pipeline to 55 records per hour."
+        ],
+        explanation: "The slowest required stage is the bottleneck. Improving a faster stage alone cannot raise total throughput above 35 records per hour."
+      },
+      {
+        taskType: "bottleneck-analysis",
+        scenario: "A repair team can inspect 24 devices per day, repair 9 per day and run final checks on 18 per day. Every device must pass through all three stages.",
+        question: "Which capacity should be increased first to raise the team's completed devices per day?",
+        answer: "Repair capacity, currently 9 devices per day.",
+        distractors: [
+          "Inspection capacity, currently 24 devices per day.",
+          "Final-check capacity, currently 18 devices per day.",
+          "The number of devices waiting in storage, without changing any stage."
+        ],
+        explanation: "Repair is the narrowest stage at 9 devices per day, so it caps completed output."
+      }
+    ],
+    5: [
+      {
+        taskType: "dependency-analysis",
+        scenario: "A launch can be published only after its written content is approved and its visual design is complete. Approval requires a finished draft. Design can be prepared independently while the draft is being written.",
+        question: "Which tasks can begin immediately without breaking any dependency?",
+        answer: "Write the draft and prepare the visual design in parallel.",
+        distractors: [
+          "Publish the launch first, then write the draft and request approval.",
+          "Request final approval before a draft exists, and wait to begin design until publication.",
+          "Complete publication before either the draft or the design is ready."
+        ],
+        explanation: "The draft is a prerequisite for approval, and both approval and design are prerequisites for publication. Drafting and design have no dependency on each other."
+      },
+      {
+        taskType: "dependency-analysis",
+        scenario: "A field report must be submitted after data collection, data validation and supervisor sign-off. Validation requires collected data, and sign-off requires validated data. Booking a meeting room is independent of all three.",
+        question: "Which plan respects the dependency chain and uses parallel time sensibly?",
+        answer: "Collect data, validate it, obtain sign-off, and book the meeting room at any convenient point.",
+        distractors: [
+          "Obtain sign-off before collecting or validating data.",
+          "Submit the report before validation and supervisor sign-off.",
+          "Wait until sign-off is complete before booking a room, because the room booking is a prerequisite."
+        ],
+        explanation: "The required chain is collection, validation, then sign-off. The room booking is independent and does not need to block the chain."
+      }
+    ]
+  };
+  const item = banks[difficulty][Math.floor(random() * banks[difficulty].length)];
+  return {
+    id: `systems-${difficulty}-${seed >>> 0}`,
+    family: "systems",
+    difficulty,
+    taskType: item.taskType,
+    scenario: item.scenario,
+    question: item.question,
     choices: shuffle([item.answer, ...item.distractors], random),
     answer: item.answer,
     explanation: item.explanation
