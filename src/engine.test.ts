@@ -15,6 +15,7 @@ import {
   makeMetacognitivePuzzle,
   makeScientificResearchPuzzle,
   makeDecisionPuzzle,
+  makeSystemsPuzzle,
   calculateConfidenceBrierScore,
   nextAdaptiveDifficulty
 } from "./engine";
@@ -418,5 +419,77 @@ describe("decision intelligence generator", () => {
       }
     }
     expect(probabilityChecked).toBe(true);
+  });
+});
+
+
+describe("systems intelligence generator", () => {
+  it("creates four unique choices including the supported systems conclusion at every level", () => {
+    for (const difficulty of [1, 2, 3, 4, 5] as const) {
+      for (let seed = 1; seed <= 30; seed += 1) {
+        const puzzle = makeSystemsPuzzle(difficulty, seed * 7919);
+        expect(puzzle.family).toBe("systems");
+        expect(puzzle.choices).toHaveLength(4);
+        expect(new Set(puzzle.choices).size).toBe(4);
+        expect(puzzle.choices).toContain(puzzle.answer);
+        expect(puzzle.scenario.length).toBeGreaterThan(45);
+        expect(puzzle.question.length).toBeGreaterThan(20);
+        expect(puzzle.explanation.length).toBeGreaterThan(35);
+      }
+    }
+  });
+
+  it("is deterministic for a fixed seed", () => {
+    expect(makeSystemsPuzzle(5, 16381)).toEqual(makeSystemsPuzzle(5, 16381));
+  });
+
+  it("covers systems thinking, causal analysis, feedback, bottlenecks and dependencies", () => {
+    const skills = new Set([1, 2, 3, 4, 5].map(level => makeSystemsPuzzle(level as 1 | 2 | 3 | 4 | 5, 777).taskType));
+    expect([...skills]).toEqual([
+      "systems-thinking",
+      "causal-analysis",
+      "feedback-loops",
+      "bottleneck-analysis",
+      "dependency-analysis"
+    ]);
+  });
+
+  it("keeps the bottleneck calculation and feedback-loop labels aligned with each scenario", () => {
+    let documentPipelineChecked = false;
+    let repairPipelineChecked = false;
+    let reinforcingChecked = false;
+    let balancingChecked = false;
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const bottleneck = makeSystemsPuzzle(4, seed);
+      if (bottleneck.scenario.startsWith("A document pipeline")) {
+        expect(bottleneck.answer).toBe("Verification, which limits the pipeline to 35 records per hour.");
+        expect(bottleneck.explanation).toContain("35 records per hour");
+        documentPipelineChecked = true;
+      }
+      if (bottleneck.scenario.startsWith("A repair team")) {
+        expect(bottleneck.answer).toBe("Repair capacity, currently 9 devices per day.");
+        expect(bottleneck.explanation).toContain("9 devices per day");
+        repairPipelineChecked = true;
+      }
+      const feedback = makeSystemsPuzzle(3, seed);
+      if (feedback.scenario.startsWith("A learning community")) {
+        expect(feedback.answer).toContain("reinforcing loop");
+        reinforcingChecked = true;
+      }
+      if (feedback.scenario.startsWith("A water tank")) {
+        expect(feedback.answer).toContain("balancing loop");
+        balancingChecked = true;
+      }
+    }
+    expect(documentPipelineChecked && repairPipelineChecked && reinforcingChecked && balancingChecked).toBe(true);
+  });
+
+  it("keeps causal and dependency explanations tied to the stated evidence", () => {
+    const causal = makeSystemsPuzzle(2, 5);
+    expect(causal.taskType).toBe("causal-analysis");
+    expect(causal.explanation).toMatch(/correlation|confounding/i);
+    const dependencies = makeSystemsPuzzle(5, 5);
+    expect(dependencies.taskType).toBe("dependency-analysis");
+    expect(dependencies.explanation).toMatch(/prerequisite|dependency|independent/i);
   });
 });
